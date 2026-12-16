@@ -245,7 +245,7 @@ def main():
             v2 = max(iv.mpf(0).a, ((a1_b + a2_b - ax) / (2 * a1_b * a2_b)).a)
             return max(iv.mpf(0).a, min(v1, v2))
         ws = [iv.mpf(k) / 60 for k in range(61)]
-        ms = [max(iv.mpf(0).a, (f2_Z_lo(u_star + iv.mpf([ws[k].a, ws[k+1].b])) + f2_Z_lo(u_star - iv.mpf([ws[k].a, ws[k+1].b]))) / 2) for k in range(60)]
+        ms = [max(iv.mpf(0).a, ((f2_Z_lo(u_star + iv.mpf([ws[k].a, ws[k+1].b])) + f2_Z_lo(u_star - iv.mpf([ws[k].a, ws[k+1].b]))) / 2).a) for k in range(60)]
         Ms = []
         cur = ms[0]
         for mk in ms:
@@ -254,7 +254,7 @@ def main():
         Ms.append(iv.mpf(0).a)
         LB_1C = iv.mpf(0).a
         for k in range(60):
-            diff = Ms[k] - Ms[k + 1]
+            diff = (Ms[k] - Ms[k + 1]).a
             if diff > 0:
                 tp = min(iv.mpf(1).b, (2 * iv.exp(-iv_q(Fraction(3, 2)) * ws[k + 1] * ws[k + 1] / r3_max1C)).b)
                 LB_1C += diff * (1 - tp)
