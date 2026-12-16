@@ -1,0 +1,64 @@
+name: Verify Cube Non-Central Sections
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python verification dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install python-flint mpmath pytest
+      - name: Run zero-float FLINT-Arb certification (AST 0,0,0)
+        run: python verify/verify_zero_float.py
+      - name: Run 50-digit independent mpmath check
+        run: python verify/hp_check.py
+      - name: Run pytest suite with adversarial negative controls
+        run: pytest -W error -v
+      - name: Run TeX-to-certificate digit parity check
+        run: python verify/check_tex_parity.py
+
+  verify-lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Check for forbidden Lean keywords (sorry, admit, native_decide)
+        run: |
+          python3 -c '
+          from pathlib import Path
+          import re, sys
+          for p in Path("lean").glob("*.lean"):
+              txt = p.read_text(encoding="utf-8")
+              for kw in ("sorry", "admit", "native_decide"):
+                  if re.search(r"\b" + kw + r"\b", txt):
+                      print(f"FORBIDDEN {kw} in {p}", file=sys.stderr)
+                      sys.exit(1)
+          print("Lean keyword hygiene OK")
+          '
+      - name: Build Lean 4.36.0 CubeSections and AuditAxioms (-DwarningAsError=true)
+        working-directory: lean
+        run: |
+          lake build CubeSections AuditAxioms 2>&1 | tee audit_output.txt
+          python3 -c '
+          from pathlib import Path
+          import sys
+          txt = Path("audit_output.txt").read_text(encoding="utf-8")
+          for bad in ("sorryAx", "Classical.choice", "Lean.ofReduceBool", "Lean.trustCompiler"):
+              if bad in txt:
+                  print(f"DISALLOWED AXIOM {bad} found!", file=sys.stderr)
+                  sys.exit(1)
+          print("Lean axiom audit OK: all axioms subset of {propext, Quot.sound}")
+          '

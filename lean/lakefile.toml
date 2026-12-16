@@ -1,0 +1,10 @@
+name = "CubeSections"
+version = "1.0.0"
+
+[[lean_lib]]
+name = "CubeSections"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "AuditAxioms"
+moreLeanArgs = ["-DwarningAsError=true"]

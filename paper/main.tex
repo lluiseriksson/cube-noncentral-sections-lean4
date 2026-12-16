@@ -1,0 +1,675 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Sharp Non-Central Hyperplane Sections of the Unit Cube: Exact Hadwiger-Hensley Threshold and the Sharp Konig-Rudelson Constant},
+  pdfauthor={Lluis Eriksson}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\sinc}{\operatorname{sinc}}
+
+\title{Sharp Non-Central Hyperplane Sections of the Unit Cube:\\
+Exact Hadwiger-Hensley Threshold and the Sharp K\"onig-Rudelson Constant}
+
+\author{Lluis Eriksson}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $Q_n = [-1/2, 1/2]^n \subset \R^n$ ($n \ge 2$) be the unit $n$-cube, and for a unit normal $a \in S^{n-1}$ and distance $t \ge 0$, let $V_n(a, t) = \vol_{n-1}(Q_n \cap \{x \in \R^n : \langle x, a \rangle = t\})$ denote the $(n-1)$-dimensional volume of the corresponding non-central hyperplane section. We establish three unconditional, all-dimension results that determine the exact dimension-free minimal section volumes across the full facet-distance range $t \in [0, 1/2]$.
+
+First, we prove the sharp non-central extension of the classical Hadwiger (1972) and Hensley (1979) central slicing theorem: for every $n \ge 2$, every $a \in S^{n-1}$, and every $0 \le t \le t_* := (\sqrt{2}-1)/2 \approx 0.20710678$, we have $V_n(a, t) \ge 1$. The threshold $t_*$ is sharp in every dimension $n \ge 2$, since for every $t > t_*$ the two-coordinate diagonal $f_2 = (e_1 + e_2)/\sqrt{2}$ satisfies $V_n(f_2, t) = \sqrt{2} - 2t < 1$. Moreover, equality holds for $0 \le t < t_*$ if and only if $a = \pm e_i$, and at $t = t_*$ if and only if $a = \pm e_i$ or $a = (\pm e_i \pm e_j)/\sqrt{2}$ ($i \ne j$).
+
+Second, we determine the exact sharp dimension-free constant in the K\"onig and Rudelson (2020) non-central cube section theorem for codimension $d = 1$: for every $n \ge 2$, every $a \in S^{n-1}$, and every $0 \le t \le 1/2$,
+\[
+  V_n(a, t) > \sqrt{\frac{6}{\pi}}\,e^{-3/2} \approx 0.30836066,
+\]
+and the constant $c^*(1) = \sqrt{6/\pi}\,e^{-3/2}$ is sharp, attained in the limit $n \to \infty$ along the main diagonal $f_n = (1, \dots, 1)/\sqrt{n}$ as $t \uparrow 1/2$. This improves the explicit lower bound $c(1) = 1/17 \approx 0.05882$ of K\"onig and Rudelson by a factor of $5.2421\times$ to the exact global optimum.
+
+Third, we prove the quantitative fourth-moment Edgeworth stability bound
+$V_n(a, 1/2) - c^*(1) \ge c_0\,\|a\|_4^4$
+with $c_0 = 0.00244483075 > 0$, uniformly for all $n \ge 2$ and all $a \in S^{n-1}$ satisfying $\|a\|_\infty \le 21/50$, governed by the exact fourth-order Hermite sign change at $t_{\mathrm{Edg}} = \frac{1}{2}\sqrt{1 - \sqrt{2/3}} \approx 0.21418650$. The proof combines Schur-concavity of $\log\sinc(\sqrt{v})$, an analytic H\"older tail dominant, a closed-form quadratic minorant in $\Z[\sqrt{2}]$ near $f_2$, sub-Gaussian Chernoff bounds, and Keith Ball's (1986) cube slicing theorem. All exact algebraic, $\Z[\sqrt{2}]$, factorial, Hermite, and rational-partition pillars are formalized in pure \texttt{Init}-only Lean~4.36.0 (26 theorems with standard axioms contained in $\{\mathrm{propext}, \mathrm{Quot.sound}\}$), and all transcendental interval enclosures are certified via zero-float FLINT/Arb ball arithmetic.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Understanding the extremal volumes of hyperplane sections of the $n$-dimensional unit cube $Q_n = [-1/2, 1/2]^n$ is a cornerstone of high-dimensional convex geometry and geometric probability. For a unit vector $a \in S^{n-1}$ and an offset $t \ge 0$, define the affine hyperplane $H_{a, t} := \{x \in \R^n : \langle x, a \rangle = t\}$ and the $(n-1)$-dimensional section volume
+\[
+  V_n(a, t) := \vol_{n-1}\bigl(Q_n \cap H_{a, t}\bigr).
+\]
+For central sections ($t = 0$), the complete extremal picture has been known for decades: Hadwiger~\cite{Hadwiger1972} and Hensley~\cite{Hensley1979} proved the sharp lower bound $V_n(a, 0) \ge 1$ with equality if and only if $a$ is a coordinate vector $\pm e_i$, while Ball~\cite{Ball1986} proved the sharp upper bound $V_n(a, 0) \le \sqrt{2}$ with equality if and only if $a = (\pm e_i \pm e_j)/\sqrt{2}$ ($i \ne j$).
+
+When the hyperplane is displaced from the origin ($t > 0$), the geometry becomes substantially richer and exhibits dimension-dependent phase transitions. Let $f_k := k^{-1/2}(e_1 + \dots + e_k) \in S^{n-1}$ denote the $k$-coordinate diagonal vector for $1 \le k \le n$. Following a question of V.~Milman on extremal non-central sections and slabs of the cube (see~\cite{BartheKoldobsky2003, KonigKoldobsky2011, NayarTkocz2023}), several landmark partial results have been established:
+\begin{itemize}
+  \item \textbf{Integrated slabs:} Barthe and Koldobsky~\cite{BartheKoldobsky2003} proved via the Laplace transform that coordinate slabs $\int_{-t}^t V_n(a, s)\,ds$ have minimal volume among all symmetric slabs of width $2t$ whenever $0 \le t \le 3/8$ (corresponding to $3/4$ for $[-1,1]^n$).
+  \item \textbf{Low dimensions ($n = 2, 3, 4$):} K\"onig and Koldobsky~\cite{KonigKoldobsky2011} carried out a thorough analysis of local and global extremal non-central sections and slabs in dimensions $n = 2$ and $3$ (noting in particular that maximal non-central sections for small $t > 0$ are attained by non-diagonal two-dimensional directions satisfying $a_1 - a_2 = 2t$, rather than by $f_k$). Recently, Brandenburg, De Loera, Luo, and Meroni~\cite{Brandenburg2026} developed piecewise rational volume formulas for slices and slabs up to dimension $n = 4$.
+  \item \textbf{Large distances:} Moody, Stone, Zach, and Zvavitch~\cite{MSZZ2013} proved that for $\frac{1}{2}\sqrt{n-1} \le t \le \frac{1}{2}\sqrt{n}$ the maximal section is orthogonal to the main diagonal $f_n$; this regime was extended by K\"onig~\cite{Konig2021} and Pournin~\cite{Pournin2021, Pournin2023}.
+  \item \textbf{Dimension-free lower bounds up to facet distance $t = 1/2$:} K\"onig and Rudelson~\cite{KonigRudelson2020} proved that for every $n \ge 2$, every codimension $1 \le d < n$, and every $(n-d)$-dimensional affine subspace $F \subset \R^n$ at Euclidean distance at most $1/2$ from the origin, $\vol_{n-d}(Q_n \cap F) \ge c(d) > 0$ for an absolute constant depending only on $d$. For hyperplanes ($d = 1$), their Theorem~1.1 yields the explicit bound $V_n(a, t) \ge 1/17 \approx 0.05882$ for all $0 \le t \le 1/2$.
+\end{itemize}
+
+As emphasized in the survey of Nayar and Tkocz~\cite{NayarTkocz2023}, two fundamental all-dimension questions on minimal non-central hyperplane sections of $Q_n$ remained open: (i) up to what exact distance $t > 0$ does the Hadwiger and Hensley lower bound $V_n(a, t) \ge 1$ remain valid across all dimensions $n \ge 2$, and (ii) what is the exact sharp dimension-free constant $c^*(1) = \inf_{n \ge 2, a \in S^{n-1}, 0 \le t \le 1/2} V_n(a, t)$ in the K\"onig and Rudelson theorem? In this paper we resolve both questions completely and unconditionally.
+
+\begin{theorem}[Sharp Non-Central Hadwiger and Hensley Theorem]\label{thm:noncentral_hh}
+Let $t_* := \frac{\sqrt{2}-1}{2} \approx 0.20710678$. For every dimension $n \ge 2$, every unit vector $a \in S^{n-1}$, and every $t \in [0, t_*]$,
+\begin{equation}\label{eq:thm1}
+  V_n(a, t) = \vol_{n-1}\bigl(Q_n \cap H_{a, t}\bigr) \ge 1.
+\end{equation}
+The threshold $t_*$ is sharp in every dimension $n \ge 2$: for every $t > t_*$, the two-coordinate diagonal $f_2 = (e_1 + e_2)/\sqrt{2}$ satisfies $V_n(f_2, t) = \max(0, \sqrt{2} - 2t) < 1$. Moreover, equality holds in~\eqref{eq:thm1} as follows:
+\begin{enumerate}
+  \item For $0 \le t < t_*$, $V_n(a, t) = 1$ if and only if $a = \pm e_i$ for some $i \in \{1, \dots, n\}$.
+  \item For $t = t_*$, $V_n(a, t_*) = 1$ if and only if either $a = \pm e_i$ for some $i$, or $a = (\pm e_i \pm e_j)/\sqrt{2}$ for some $i \ne j$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}
+Note that integrating the pointwise lower bound~\eqref{eq:thm1} over $s \in [-t, t]$ immediately gives $\vol_n(Q_n \cap \{|\langle x, a \rangle| \le t\}) \ge 2t = \vol_n(Q_n \cap \{|x_1| \le t\})$ for all $0 \le t \le t_*$. Conversely, integrated slab bounds cannot recover the pointwise section bound~\eqref{eq:thm1} because $V_n(f_2, s)$ exceeds $1$ for $s < t_*$ and drops below $1$ for $s > t_*$.
+\end{remark}
+
+\begin{theorem}[Exact Sharp K\"onig and Rudelson Constant]\label{thm:sharp_kr}
+Let
+\[
+  c^*(1) := \sqrt{\frac{6}{\pi}}\,e^{-3/2} \approx 0.30836066.
+\]
+For every dimension $n \ge 2$, every unit vector $a \in S^{n-1}$, and every $t \in [0, 1/2]$,
+\begin{equation}\label{eq:thm2}
+  V_n(a, t) = \vol_{n-1}\bigl(Q_n \cap H_{a, t}\bigr) > c^*(1).
+\end{equation}
+Furthermore, the constant $c^*(1)$ is sharp: along the main diagonal $f_n = n^{-1/2}(1, \dots, 1) \in S^{n-1}$,
+\[
+  \lim_{n \to \infty} V_n(f_n, 1/2) = c^*(1),
+\]
+so $\inf_{n \ge 2,\, a \in S^{n-1},\, t \in [0, 1/2]} V_n(a, t) = c^*(1)$. This improves the explicit lower bound $c(1) = 1/17$ of K\"onig and Rudelson~\cite[Theorem~1.1]{KonigRudelson2020} by a factor of $17 c^*(1) \approx 5.2421$ to the exact dimension-free optimum.
+\end{theorem}
+
+Notice that $t = 1/2$ is also the exact distance threshold beyond which no positive dimension-free lower bound can hold: for any $t > 1/2$, the coordinate hyperplane $H_{e_1, t}$ is completely disjoint from $Q_n$, giving $V_n(e_1, t) = 0$. At the closed endpoint $t = 1/2$, the coordinate intersection $Q_n \cap H_{e_1, 1/2} = \{1/2\} \times [-1/2, 1/2]^{n-1}$ is a closed facet of $(n-1)$-volume $1 > c^*(1)$, whereas every non-coordinate direction $a \ne \pm e_i$ has continuous section volume $V_n(a, t)$ everywhere on $\R$, including at $t = 1/2$.
+
+Why does the Gaussian limit $c^*(1)$ become the global infimum at $t = 1/2$, even though at $t = t_*$ the Gaussian value $\sqrt{6/\pi}\,e^{-6 t_*^2} \approx 1.0684$ lies strictly above $1$? Our third theorem explains this exact structural mechanism via the fourth-order Edgeworth expansion of sums of independent uniform random variables.
+
+\begin{theorem}[Quantitative $\|a\|_4^4$ Edgeworth Stability and Phase-Transition Threshold]\label{thm:edgeworth}
+Let $V_\infty(t) := \sqrt{\frac{6}{\pi}}\,e^{-6 t^2}$ be the Gaussian limit density at distance $t \ge 0$, and let $H_4(z) := z^4 - 6z^2 + 3$ be the fourth probabilists' Hermite polynomial. Define the lower Edgeworth critical distance
+\[
+  t_{\mathrm{Edg}} := \frac{1}{2}\sqrt{1 - \sqrt{\frac{2}{3}}} \approx 0.21418650,
+\]
+the unique root of $H_4(2\sqrt{3}\,t) = 144 t^4 - 72 t^2 + 3 = 0$ in $(0, 1/2)$, which satisfies $t_* < t_{\mathrm{Edg}} < 1/2$. Then:
+\begin{enumerate}
+  \item For every fixed $t \ge 0$ and every sequence $a^{(m)} \in S^{n_m - 1}$ with $\|a^{(m)}\|_\infty \to 0$,
+  \begin{equation}\label{eq:edgeworth_asymp}
+    V_{n_m}(a^{(m)}, t) = V_\infty(t) - \frac{1}{20}\,H_4(2\sqrt{3}\,t)\,V_\infty(t)\,\|a^{(m)}\|_4^4 + O\bigl(\|a^{(m)}\|_\infty^2 \|a^{(m)}\|_4^4\bigr).
+  \end{equation}
+  In particular, for $t \in [0, t_{\mathrm{Edg}})$ we have $H_4(2\sqrt{3}\,t) > 0$, so finite diagonals $f_k$ with sufficiently large $k$ strictly beat $V_\infty(t)$ from below; whereas for $t \in (t_{\mathrm{Edg}}, 1/2]$ we have $H_4(2\sqrt{3}\,t) < 0$ (with $H_4(\sqrt{3}) = -6$ at $t = 1/2$), so the Gaussian limit is approached strictly from above at rate $+\frac{3}{10} c^*(1)\|a\|_4^4$.
+  \item Uniformly for all $n \ge 2$ and all $a \in S^{n-1}$ with $\|a\|_\infty \le 21/50$,
+  \begin{equation}\label{eq:quant_stab}
+    V_n(a, 1/2) - c^*(1) \ge c_0\,\|a\|_4^4, \qquad c_0 := 0.00244483075 > 0.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\subsection{Architecture of the Proof and Verification}
+
+The proofs of Theorems~\ref{thm:noncentral_hh}, \ref{thm:sharp_kr}, and~\ref{thm:edgeworth} share a unified analytic-algebraic engine. After reducing by symmetry to $a_1 \ge a_2 \ge \dots \ge a_n \ge 0$ and by unimodality to the single endpoint $t = t_*$ (for Theorem~\ref{thm:noncentral_hh}) or $t = 1/2$ (for Theorem~\ref{thm:sharp_kr}), we partition the infinite-dimensional unit sphere $S^{n-1}$ into four regimes according to the top one or two coordinates $(a_1, a_2)$:
+\begin{enumerate}
+  \item \textbf{Small-coordinate regime ($a_1 \le a_0$):} For Theorem~\ref{thm:noncentral_hh} ($a_1 \le 3/5$), we apply strict concavity of $v \mapsto \log\sinc(\sqrt{v})$ on $[0, \pi^2)$ (Karamata majorization) on $[0, \pi/a_0]$ together with an explicit analytic H\"older tail dominant on $[\pi/a_0, \infty)$. For Theorem~\ref{thm:sharp_kr} ($0 < a_1 \le 21/50$), where $V_n(a, 1/2) \to c^*(1)$ as $a_1 \to 0$, we factor out $\|a\|_4^4$ via a rigorous fourth-order Edgeworth expansion whose error terms are all provably monotone increasing in $a_1 \in (0, 21/50]$, yielding Theorem~\ref{thm:edgeworth}(2) in a single evaluation.
+  \item \textbf{One-dominant-coordinate regime ($a_1 \in [a_0, a_{\mathrm{hi}}]$, $a_2 \le b(a_1)$):} Factoring out $\sinc(a_1 s)$ and applying the same Schur-concavity sandwich and H\"older tail dominant to the $(n-1)$-dimensional remainder $\prod_{j \ge 2} \sinc(a_j s)$ reduces all dimensions $n \ge 2$ simultaneously to a one-dimensional certified interval verification in $a_1$.
+  \item \textbf{Two-large-coordinate regime ($a_1 \in [a_0, a_{\mathrm{hi}}]$, $a_2 \ge b(a_1)$):} Near the equality point $f_2 = (1/\sqrt{2}, 1/\sqrt{2})$ in Theorem~\ref{thm:noncentral_hh}, no numerical margin can close the zero gap; instead, we prove an exact global quadratic minorant for the symmetrized trapezoidal density of $a_1 U_1 + a_2 U_2$ that reduces the entire diamond $a_1 + a_2 \ge 11/10$, $a_1 - a_2 \le u_*/2$ to a six-line exact polynomial factorization in $\Z[\sqrt{2}]$ with unique zero at $f_2$. Outside this diamond (and in Theorem~\ref{thm:sharp_kr}), a certified two-dimensional box cover using two-factor Fourier Schur-concavity and sub-Gaussian layer-cake Chernoff bounds closes the compact remainder with strictly positive margin.
+  \item \textbf{Near-coordinate regime ($a_1 \in [a_{\mathrm{hi}}, 1]$):} Purely analytic, zero-subdivision proofs close $a_1 \in [37/40, 1]$ for Theorem~\ref{thm:noncentral_hh} (via the sub-Gaussian Chernoff bound $\E[e^{\lambda U}] \le e^{\lambda^2/6}$) and $a_1 \in [19/25, 1]$ for Theorem~\ref{thm:sharp_kr} (via a three-line combination of Keith Ball's~\cite{Ball1986} central cube slicing upper bound $f_R(x) \le 1/\sqrt{2(1 - a_1^2)}$ and Chernoff's inequality).
+\end{enumerate}
+
+To maximize reliability and reproducibility, we separate our verification cleanly across three complementary layers, documented in Table~\ref{tab:scope}. All code, certificates, and Lean~4 proofs are publicly available under the MIT license at \url{https://github.com/lluiseriksson/cube-noncentral-sections-lean4}.
+
+\begin{table}[t]
+\centering
+\caption{Honest scope mapping between paper results and machine-checked verification layers.}\label{tab:scope}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{6.6cm} @{}}
+\toprule
+\textbf{Paper Component} & \textbf{Verification Layer} & \textbf{Exact Checked Scope} \\
+\midrule
+Lemmas~\ref{lem:schur_sinc}, \ref{lem:holder_tail}, and~\ref{lem:subgaussian}, Fourier inversion, unimodality, Ball~\cite{Ball1986} citation & Analytic paper proofs & Euler-product concavity of $\log\sinc(\sqrt{v})$, Karamata majorization, H\"older tail dominant, Wintner and Pr\'ekopa-Leindler unimodality, and Ball's 1986 bound $f_R \le (2(1-a_1^2))^{-1/2}$. \\
+\addlinespace
+Lemma~\ref{lem:subgaussian} factorial step, Lemma~\ref{lem:quad_minorant} pieces, Regime~1C-alg in $\Z[\sqrt{2}]$, Hermite sign change, partition coverage & Lean~4.36.0 (\texttt{Init}-only), \texttt{CubeSections.lean}, \texttt{AuditAxioms.lean} & 26 theorems compiled with strict warning-as-error flags, zero \texttt{sorry}/\texttt{admit}/\texttt{native\_decide}; all theorem axioms verified subset of $\{\mathrm{propext}, \mathrm{Quot.sound}\}$. Does not formalize measure theory or transcendental integration. \\
+\addlinespace
+Regimes 1A, 1B, 1C-rem, 1D, 2A, 2B, 2C, 2D enclosures and Theorem~\ref{thm:edgeworth} constants & Zero-float FLINT/Arb (\texttt{verify\_zero\_float.py}) and 50-digit \texttt{mpmath} (\texttt{hp\_check.py}) & Strict AST $(0,0,0)$ (zero float literals, zero \texttt{float()} calls, zero float modules), 40-digit ball arithmetic, 9 \texttt{pytest -W error} unit and negative-control tests, and automated TeX parity check. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Probabilistic Representation and Fundamental Lemmas}
+
+By coordinate permutation and sign-reflection symmetry of $Q_n = [-1/2, 1/2]^n$, we assume throughout that $a = (a_1, \dots, a_n) \in S^{n-1}$ satisfies
+\[
+  a_1 \ge a_2 \ge \dots \ge a_n \ge 0, \qquad \sum_{j=1}^n a_j^2 = 1.
+\]
+Let $U_1, \dots, U_n$ be i.i.d.\ random variables uniformly distributed on $[-1, 1]$, and define
+\[
+  S := \sum_{j=1}^n a_j U_j.
+\]
+Then $\frac{1}{2} S$ has the same law as $\langle X, a \rangle$ for $X \sim \mathrm{Unif}(Q_n)$.
+
+\begin{lemma}[Fourier Inversion and Unimodality Reduction]\label{lem:fourier_unimodal}
+Let $a \in S^{n-1}$ with $a_1 \ge a_2 \ge \dots \ge a_n \ge 0$.
+\begin{enumerate}
+  \item If $a = e_1$, then $V_n(e_1, t) = 1$ for every $t \in [0, 1/2]$.
+  \item If $a \ne e_1$ (so $a_1 \ge a_2 > 0$), then the characteristic function $\varphi_S(s) = \prod_{j=1}^n \sinc(a_j s)$ (where $\sinc(u) := \frac{\sin u}{u}$ for $u \ne 0$ and $\sinc(0) := 1$) belongs to $L^1(\R)$, $S$ admits a continuous, bounded, even probability density $f_S$ on $\R$ given by
+  \begin{equation}\label{eq:fourier_formula}
+    V_n(a, t) = 2 f_S(2t) = \frac{2}{\pi} \int_0^\infty \cos(2 t s) \prod_{j=1}^n \sinc(a_j s)\,ds \qquad \forall t \in \R,
+  \end{equation}
+  and $t \mapsto V_n(a, t)$ is nonincreasing on $[0, \infty)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) is immediate because $Q_n \cap H_{e_1, t} = \{t\} \times [-1/2, 1/2]^{n-1}$ has $(n-1)$-dimensional Lebesgue measure $1$ for every $t \in [0, 1/2]$ (including the closed facet at $t = 1/2$). For Part~(2), since $a_1 \ge a_2 > 0$, we have $|\varphi_S(s)| \le |\sinc(a_1 s)\,\sinc(a_2 s)| \le (a_1 a_2 s^2)^{-1}$ for all $s > 0$, so $\varphi_S \in L^1(\R)$. By Fourier inversion, $S$ has a continuous even density $f_S(u) = \frac{1}{\pi}\int_0^\infty \cos(u s)\varphi_S(s)\,ds$. Since $Q_n \cap H_{a, t}$ is a convex $(n-1)$-dimensional polytope whose $(n-1)$-volume varies continuously in $t \in \R$ whenever $H_{a, t}$ is not parallel to a facet (i.e.\ whenever $a_2 > 0$), the coarea formula gives $\int_\alpha^\beta V_n(a, t)\,dt = \Prob(\frac{1}{2} S \in [\alpha, \beta]) = \int_\alpha^\beta 2 f_S(2t)\,dt$ for all $\alpha < \beta$, hence $V_n(a, t) = 2 f_S(2t)$ pointwise for every $t \in \R$. Finally, each $a_j U_j$ has an even, unimodal (in fact log-concave) distribution, so by Wintner's convolution theorem~\cite{Wintner1938} (or Pr\'ekopa-Leindler and Brunn-Minkowski), $f_S$ is even and nonincreasing on $[0, \infty)$.
+\end{proof}
+
+By Lemma~\ref{lem:fourier_unimodal}, to prove the inequalities in Theorem~\ref{thm:noncentral_hh} and Theorem~\ref{thm:sharp_kr} for all $t \in [0, t_*]$ and $t \in [0, 1/2]$, it suffices to assume $a \ne e_1$ ($a_2 > 0$) and prove $2 f_S(u_*) \ge 1$ at $u_* := 2 t_* = \sqrt{2} - 1$ (for Theorem~\ref{thm:noncentral_hh}) and $2 f_S(1) > c^*(1)$ at $u = 1$ (for Theorem~\ref{thm:sharp_kr}).
+
+\begin{lemma}[Strict Concavity of $\log\sinc(\sqrt{v})$ and Schur-Concavity Sandwich]\label{lem:schur_sinc}
+Let $h(v) := \log\sinc(\sqrt{v})$ for $v \in [0, \pi^2)$. Then $h$ is strictly decreasing and strictly concave on $[0, \pi^2)$ with $h(0) = 0$ and $h'(0) = -1/6$. Consequently, for any $r^2 > 0$, any $b_0 \in (0, r]$, and any tuple $b = (b_1, \dots, b_k)$ satisfying $0 \le b_j \le b_0$ and $\sum_{j=1}^k b_j^2 = r^2$, let $m := \lfloor r^2 / b_0^2 \rfloor$ and $b_{\mathrm{rem}} := \sqrt{r^2 - m b_0^2} \in [0, b_0)$. Then for every $s \in [0, \pi / b_0]$,
+\begin{equation}\label{eq:schur_sandwich}
+  0 \le L(r^2, b_0; s) := \sinc(b_0 s)^m\,\sinc(b_{\mathrm{rem}} s)
+  \le \prod_{j=1}^k \sinc(b_j s)
+  \le e^{-r^2 s^2 / 6}.
+\end{equation}
+Moreover, for fixed $b_0 > 0$ and $s \in [0, \pi / b_0]$, the function $r^2 \mapsto L(r^2, b_0; s)$ is continuous and nonincreasing on $[0, \infty)$ (defining $L(r^2, b_0; s) = \sinc(r s)$ when $r < b_0$).
+\end{lemma}
+
+\begin{proof}
+From Euler's product $\sinc(u) = \prod_{\ell=1}^\infty (1 - u^2 / (\ell^2 \pi^2))$ for $u \in [0, \pi)$, we obtain
+\[
+  h(v) = \sum_{\ell=1}^\infty \log\!\left(1 - \frac{v}{\ell^2 \pi^2}\right),
+  \qquad
+  h'(v) = -\sum_{\ell=1}^\infty \frac{1}{\ell^2 \pi^2 - v} < 0,
+  \qquad
+  h''(v) = -\sum_{\ell=1}^\infty \frac{1}{(\ell^2 \pi^2 - v)^2} < 0
+\]
+for all $v \in [0, \pi^2)$, with $h'(0) = -\sum_{\ell=1}^\infty (\ell^2 \pi^2)^{-1} = -1/6$. Concavity gives $h(v) \le h(0) + h'(0)v = -v/6$, whence $\sinc(u) \le e^{-u^2/6}$ on $[0, \pi]$ and the right-hand inequality in~\eqref{eq:schur_sandwich} follows by summing over $j$. For the left-hand inequality, the vector $(b_0^2, \dots, b_0^2, b_{\mathrm{rem}}^2, 0, \dots)$ with $m$ copies of $b_0^2$ majorizes $(b_1^2, \dots, b_k^2)$ in $\R^N$ (where $N = \max(k, m+1)$). Since $h$ is concave on $[0, \pi^2)$ and $b_0^2 s^2 < \pi^2$ for $s \in [0, \pi/b_0)$, Karamata's inequality~\cite{Karamata1932} yields $\sum_{j=1}^k h(b_j^2 s^2) \ge m h(b_0^2 s^2) + h(b_{\mathrm{rem}}^2 s^2)$; exponentiating and passing to the limit $s \uparrow \pi/b_0$ yields~\eqref{eq:schur_sandwich}. Finally, away from integer multiples of $b_0^2$, $\frac{\partial}{\partial (r^2)} \log L(r^2, b_0; s) = s^2 h'((r^2 - m b_0^2) s^2) \le 0$, and $L(r^2, b_0; s)$ is continuous across $r^2 = m b_0^2$ since $\sinc(0) = 1$, proving monotonicity in $r^2$.
+\end{proof}
+
+\begin{lemma}[Analytic H\"older Tail Dominant]\label{lem:holder_tail}
+Let $u_1 \in (4.493409, 4.493410) \subset (\pi, 3\pi/2)$ be the unique root of $\tan u = u$ in $(\pi, 3\pi/2)$, and let
+\[
+  c_1 := |\sinc(u_1)| = \frac{1}{\sqrt{1 + u_1^2}} \in (0.2172335, 0.2172337).
+\]
+Then $|\sinc(u)| \le \min(c_1, 1/u)$ for all $u \ge \pi$. Furthermore, for any $r^2 > 0$, any $b_0 > 0$, any tuple $b = (b_1, \dots, b_k)$ with $0 < b_j \le b_0$ and $\sum_{j=1}^k b_j^2 = r^2$, any $S_0 \ge \pi / b_0$, and any measurable weight $W(s) \ge 0$ on $[S_0, \infty)$,
+\begin{equation}\label{eq:holder_tail}
+  \int_{S_0}^\infty W(s) \prod_{j=1}^k |\sinc(b_j s)|\,ds
+  \le \int_{S_0}^\infty W(s)\, D(r^2, b_0; s)\,ds,
+\end{equation}
+where
+\begin{equation}\label{eq:D_def}
+  D(r^2, b_0; s) := \max\!\left(e^{-r^2 s^2 / 6},\; \min\!\Bigl(c_1,\, \frac{1}{b_0 s}\Bigr)^{r^2 / b_0^2}\right).
+\end{equation}
+Moreover, $D(r^2, b_0; s)$ is nonincreasing in $r^2 > 0$ and nonincreasing in $s \ge \pi/b_0$, and whenever $b_0 S_{\max} \ge c_1^{-1}$ we have $D(r^2, b_0; s) = (b_0 s)^{-r^2 / b_0^2}$ for all $s \ge S_{\max}$.
+\end{lemma}
+
+\begin{proof}
+On $(\pi, 3\pi/2)$, the derivative of $f(u) := \sin u - u \cos u$ is $u \sin u < 0$, with $f(4.493409) > 0 > f(4.493410)$ (certified in FLINT/Arb), so $u_1$ is the unique stationary point of $\sinc(u)$ on $[\pi, 2\pi]$ (on $[3\pi/2, 2\pi]$ we have $\sin u \le 0 \le \cos u$, so $f(u) < 0$). At $u_1$, $\tan u_1 = u_1$ gives $|\sinc(u_1)| = |\cos u_1| = (1 + u_1^2)^{-1/2} = c_1$. For $u \ge 2\pi$, $|\sinc(u)| \le 1/u \le 1/(2\pi) < 0.1592 < c_1$, proving $|\sinc(u)| \le \min(c_1, 1/u)$ on $[\pi, \infty)$.
+
+Now apply H\"older's inequality to~\eqref{eq:holder_tail} with conjugate exponents $p_j := r^2 / b_j^2$ ($\sum_{j=1}^k p_j^{-1} = 1$):
+\[
+  \int_{S_0}^\infty W(s) \prod_{j=1}^k |\sinc(b_j s)|\,ds
+  \le \prod_{j=1}^k \left(\int_{S_0}^\infty W(s)\,|\sinc(b_j s)|^{r^2 / b_j^2}\,ds\right)^{b_j^2 / r^2}.
+\]
+We claim that $|\sinc(b s)|^{r^2 / b^2} \le D(r^2, b_0; s)$ for every $b \in (0, b_0]$ and every $s \ge \pi/b_0$. Indeed, if $b s \le \pi$, Lemma~\ref{lem:schur_sinc} gives $|\sinc(b s)|^{r^2 / b^2} \le e^{-r^2 s^2 / 6}$. If $b s > \pi$, then $|\sinc(b s)| \le \min(c_1, (b s)^{-1})$. Since $0 < c_1 < 1$, the map $b \mapsto c_1^{r^2 / b^2}$ is strictly increasing on $(0, b_0]$. Likewise, $\frac{d}{db}\bigl(-\frac{r^2 \log(b s)}{b^2}\bigr) = \frac{r^2(2\log(b s) - 1)}{b^3} > 0$ because $b s > \pi > e^{1/2}$, so $b \mapsto (b s)^{-r^2/b^2}$ is also strictly increasing on $(\pi/s, b_0]$. Taking the minimum of the two increasing functions yields $\min(c_1, (b s)^{-1})^{r^2 / b^2} \le \min(c_1, (b_0 s)^{-1})^{r^2 / b_0^2} \le D(r^2, b_0; s)$, establishing~\eqref{eq:holder_tail}.
+
+Monotonicity in $r^2$ and $s$ is immediate because $c_1 < 1$ and $b_0 s \ge \pi > 1$. Finally, when $x := b_0 s \ge c_1^{-1} > 4.603 > 3$, we have $\min(c_1, x^{-1}) = x^{-1}$ and $x^2 / 6 - \log x$ is strictly increasing on $[3, \infty)$ with $3^2/6 - \log 3 > 0.40 > 0$, whence $r^2 s^2 / 6 = (r^2 / b_0^2) (x^2 / 6) > (r^2 / b_0^2)\log x$, so $e^{-r^2 s^2 / 6} < (b_0 s)^{-r^2/b_0^2}$ and $D(r^2, b_0; s) = (b_0 s)^{-r^2 / b_0^2}$.
+\end{proof}
+
+\begin{lemma}[Sub-Gaussian Chernoff Bound for Sums of Uniforms]\label{lem:subgaussian}
+For every $k \in \N$, $(2k + 1)! \ge 6^k k!$. Consequently, for $U \sim \mathrm{Unif}[-1, 1]$ and every $\lambda \in \R$, $\E[e^{\lambda U}] = \frac{\sinh \lambda}{\lambda} \le e^{\lambda^2 / 6}$. Hence, for any $R = \sum_{j=1}^m c_j U_j$ with $\sum_{j=1}^m c_j^2 = r^2 > 0$ and any $c > 0$,
+\begin{equation}\label{eq:chernoff}
+  \Prob(R > c) = \Prob(R < -c) \le \exp\!\left(-\frac{3 c^2}{2 r^2}\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The factorial inequality $(2k + 1)! \ge 6^k k!$ holds at $k = 0$ ($1 \ge 1$) and by induction since $(2k + 3)(2k + 2) = 4k^2 + 10k + 6 \ge 6(k + 1)$ (formalized in Lean~4 as \texttt{factorial\_subgaussian}). Term-by-term comparison of power series gives $\frac{\sinh \lambda}{\lambda} = \sum_{k=0}^\infty \frac{\lambda^{2k}}{(2k+1)!} \le \sum_{k=0}^\infty \frac{\lambda^{2k}}{6^k k!} = e^{\lambda^2 / 6}$. By independence, $\E[e^{\lambda R}] \le e^{\lambda^2 r^2 / 6}$, and optimizing $\Prob(R > c) \le e^{-\lambda c + \lambda^2 r^2 / 6}$ at $\lambda = 3 c / r^2$ gives~\eqref{eq:chernoff}.
+\end{proof}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:noncentral_hh}}{1.1}: Sharp Non-Central Hadwiger and Hensley}
+
+Let $u_* := 2 t_* = \sqrt{2} - 1 \approx 0.41421356$. By Lemma~\ref{lem:fourier_unimodal}, $V_n(e_1, t) = 1$ for all $t \in [0, t_*]$, and for any $a \in S^{n-1} \setminus \{e_1\}$ with $a_1 \ge a_2 \ge \dots \ge a_n \ge 0$ we have $V_n(a, t) \ge V_n(a, t_*) = 2 f_S(u_*)$ for all $t \in [0, t_*]$. We partition $a \in S^{n-1} \setminus \{e_1\}$ into four exhaustive regimes (partition coverage verified in Lean~4 as \texttt{theorem1\_partition\_covers}).
+
+\subsection{Regime 1A: Small Maximum Coordinate (\texorpdfstring{$a_1 \le 3/5$}{a1 <= 3/5})}
+
+Apply Lemma~\ref{lem:schur_sinc} on $[0, s_{\mathrm{cut}}]$ with $a_0 = 3/5$, $r^2 = 1$, $s_{\mathrm{cut}} = \pi / a_0 = 5\pi/3$, and Lemma~\ref{lem:holder_tail} on $[s_{\mathrm{cut}}, \infty)$ with $W(s) = \frac{2}{\pi}|\cos(u_* s)|$. Splitting the tail at $S_{\max} = 60$ (where $a_0 S_{\max} = 36 > c_1^{-1}$), Lemma~\ref{lem:holder_tail} gives an exact closed-form integral on $[60, \infty)$ with exponent $p = 1/a_0^2 = 25/9$:
+\[
+  \frac{2}{\pi}\int_{60}^\infty (a_0 s)^{-p}\,ds = \frac{2}{\pi}\cdot \frac{60}{p - 1}(60 a_0)^{-p}.
+\]
+Thus, writing $\cos_\pm(x) := \max(0, \pm\cos x)$,
+\begin{align*}
+  2 f_S(u_*) &\ge \frac{2}{\pi}\int_0^{5\pi/3} \!\bigl(\cos_+(u_* s)\,L(1, \tfrac{3}{5}; s) - \cos_-(u_* s)\,e^{-s^2/6}\bigr)\,ds \\
+  &\quad - \frac{2}{\pi}\int_{5\pi/3}^{60} |\cos(u_* s)|\,D(1, \tfrac{3}{5}; s)\,ds
+  - \frac{2}{\pi}\cdot\frac{60}{p-1}\,36^{-p}.
+\end{align*}
+Certified FLINT/Arb interval quadrature in \texttt{verify\_zero\_float.py} (600 main panels, 800 tail panels) yields $2 f_S(u_*) \ge 1.00540484 > 1$, so strict inequality holds throughout Regime~1A.
+
+\subsection{Regime 1B: One Dominant Coordinate (\texorpdfstring{$a_1 \in [3/5, 37/40]$ and $a_2 \le b_1(a_1)$}{a1 in [3/5, 37/40], a2 <= b1(a1)})}
+
+Define the three-step rational cutoff
+\[
+  b_1(a_1) := \begin{cases}
+    9/20, & a_1 \in [3/5, 17/20], \\
+    7/20, & a_1 \in (17/20, 9/10], \\
+    3/10, & a_1 \in (9/10, 37/40].
+  \end{cases}
+\]
+On each piece, $r^2 := 1 - a_1^2 \ge b_1(a_1)^2$ (formalized in Lean~4 as \texttt{regime\_1B\_cutoff1\_feasible}, \texttt{cutoff2}, \texttt{cutoff3}) and $b_1(a_1) \cdot 60 \ge 18 > c_1^{-1}$ (\texttt{analytic\_tail\_b0\_Smax\_bound}). Factoring out $\sinc(a_1 s)$ in~\eqref{eq:fourier_formula} and applying Lemmas~\ref{lem:schur_sinc} and~\ref{lem:holder_tail} to the remaining $(n-1)$ coordinates $b = (a_2, \dots, a_n)$ (which satisfy $\sum_{j \ge 2} a_j^2 = r^2$ and $a_j \le b_0 := b_1(a_1)$) yields, for every subinterval $a_1 \in [a_L, a_R]$ with $r_{\min}^2 := 1 - a_R^2$ and $r_{\max}^2 := 1 - a_L^2$:
+\begin{align*}
+  2 f_S(u_*) &\ge \frac{2}{\pi}\int_0^{\pi/b_0} \Phi_{[a_L, a_R]}(s)\,ds \\
+  &\quad - \frac{2}{\pi}\int_{\pi/b_0}^{60} |\cos(u_* s)|\,|\sinc([a_L, a_R] s)|\,D(r_{\min}^2, b_0; s)\,ds
+  - \frac{2}{\pi a_L}\cdot \frac{(60 b_0)^{-p_{\min}}}{p_{\min}},
+\end{align*}
+where $p_{\min} := r_{\min}^2 / b_0^2$, $\Phi_{[a_L, a_R]}(s)$ is the interval lower bound of $\cos(u_* s)\sinc([a_L, a_R] s)\phi(s)$ for $\phi(s) \in [L(r_{\max}^2, b_0; s), e^{-r_{\min}^2 s^2/6}]$, and on $[60, \infty)$ we used $|\sinc(a_1 s)| \le (a_L s)^{-1}$ together with $\int_{60}^\infty s^{-1}(b_0 s)^{-p_{\min}}\,ds = (60 b_0)^{-p_{\min}} / p_{\min}$. Subdividing $[3/5, 37/40]$ into $40$ rational subintervals ($25$ of width $1/100$ on $[3/5, 17/20]$ and $15$ of width $1/200$ on $[17/20, 37/40]$), FLINT/Arb certifies $2 f_S(u_*) \ge 1.00039217 > 1$ across all $40$ subintervals.
+
+\subsection{Regime 1C: Two Large Coordinates (\texorpdfstring{$a_1 \in [3/5, 37/40]$ and $a_2 \ge b_1(a_1)$}{a1 in [3/5, 37/40], a2 >= b1(a1)})}
+
+Write $S = Z + W$, where $Z := a_1 U_1 + a_2 U_2$ and $W := \sum_{j=3}^n a_j U_j$ are independent, with $W$ symmetric and $\E[W^2] = r_3^2 / 3$, where $r_3^2 := 1 - a_1^2 - a_2^2 \ge 0$. The rescaled trapezoidal density of $Z$ is
+\begin{equation}\label{eq:trapezoid_density}
+  2 f_Z(x) = \min\!\left(\frac{1}{a_1},\; \max\!\Bigl(0,\; \frac{a_1 + a_2 - |x|}{2 a_1 a_2}\Bigr)\right)
+  = \begin{cases}
+    \dfrac{1}{a_1}, & |x| \le a_1 - a_2, \\[6pt]
+    \dfrac{a_1 + a_2 - |x|}{2 a_1 a_2}, & a_1 - a_2 \le |x| \le a_1 + a_2, \\[6pt]
+    0, & |x| \ge a_1 + a_2.
+  \end{cases}
+\end{equation}
+By symmetry of $W$, conditioning on $W$ yields
+\begin{equation}\label{eq:sym_phi_expect}
+  2 f_S(u_*) = \E\bigl[\phi_{a_1, a_2}(|W|)\bigr], \qquad
+  \phi_{a_1, a_2}(w) := \frac{1}{2}\bigl(2 f_Z(u_* + w) + 2 f_Z(u_* - w)\bigr).
+\end{equation}
+
+We split Regime~1C into an exact algebraic neighborhood of $f_2$ (Sub-regime~1C-alg) and its compact complement (Sub-regime~1C-rem).
+
+\begin{lemma}[Exact Global Quadratic Minorant Near $f_2$]\label{lem:quad_minorant}
+Suppose $a_1 \ge a_2 > u_*$ and $a_1 - a_2 \le u_* / 2$. Then for every $w \ge 0$,
+\begin{equation}\label{eq:quad_minorant}
+  \phi_{a_1, a_2}(w) \ge \frac{a_1 + a_2 - u_*}{2 a_1 a_2} - \frac{w^2}{8 a_1 a_2 u_*}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $a_1 \ge a_2 > u_*$ and $a_1 - a_2 \le u_*/2 < u_*$, the four breakpoints of $w \mapsto \phi_{a_1, a_2}(w)$ on $[0, \infty)$ satisfy
+\[
+  0 < w_1 := u_* - (a_1 - a_2) \le w_2 := u_* + (a_1 - a_2) < w_3 := a_1 + a_2 - u_* < w_4 := a_1 + a_2 + u_*,
+\]
+with $w_1 \ge u_* / 2$ by hypothesis. Evaluating~\eqref{eq:trapezoid_density} explicitly on each of the five intervals gives $\phi(0) = \frac{a_1 + a_2 - u_*}{2 a_1 a_2}$ and:
+\begin{itemize}
+  \item For $w \in [0, w_1]$: both $u_* \pm w \in [a_1 - a_2, a_1 + a_2]$, so $\phi(0) - \phi(w) = 0 \le \frac{w^2}{8 a_1 a_2 u_*}$.
+  \item For $w \in [w_1, w_2]$: $u_* - w \in [-(a_1 - a_2), a_1 - a_2]$ (constant plateau $1/a_1$) while $u_* + w \in [a_1 - a_2, a_1 + a_2]$, so $\phi(0) - \phi(w) = \frac{w - w_1}{4 a_1 a_2}$. Thus~\eqref{eq:quad_minorant} is equivalent to
+  \[
+    w^2 - 2 u_* w + 2 u_* w_1 = (w - u_*)^2 + u_*(2 w_1 - u_*) \ge 0,
+  \]
+  which holds because $2 w_1 \ge u_* > 0$ (formalized in Lean~4 as \texttt{lemma4\_piece2\_nonneg}).
+  \item For $w \in [w_2, w_3]$: both $u_* + w$ and $|u_* - w| = w - u_*$ lie in $[a_1 - a_2, a_1 + a_2]$, so $\phi(0) - \phi(w) = \frac{w_2 - w_1}{4 a_1 a_2} + \frac{w - w_2}{2 a_1 a_2} = \frac{w - u_*}{2 a_1 a_2}$. Hence~\eqref{eq:quad_minorant} is equivalent to
+  \[
+    w^2 - 4 u_* w + 4 u_*^2 = (w - 2 u_*)^2 \ge 0,
+  \]
+  which holds for all $w \in \R$ (formalized in Lean~4 as \texttt{lemma4\_piece3\_nonneg}).
+  \item For $w \in [w_3, w_4]$: $u_* + w \ge a_1 + a_2$ contributes $0$ while $w - u_*$ decreases at slope $-\frac{1}{4 a_1 a_2}$, so $\phi(0) - \phi(w) = \frac{w_3 - u_*}{2 a_1 a_2} + \frac{w - w_3}{4 a_1 a_2} \le \frac{w - u_*}{2 a_1 a_2} \le \frac{w^2}{8 a_1 a_2 u_*}$.
+  \item For $w \ge w_4$: $\phi(w) = 0$, so $\phi(0) - \phi(w) = \phi(0) - \phi(w_4) \le \frac{w_4^2}{8 a_1 a_2 u_*} \le \frac{w^2}{8 a_1 a_2 u_*}$. \qedhere
+\end{itemize}
+\end{proof}
+
+\paragraph{Sub-regime 1C-alg ($a_1 + a_2 \ge 11/10$ and $a_1 - a_2 \le u_* / 2$).}
+On this diamond, $2 a_2 = (a_1 + a_2) - (a_1 - a_2) \ge 11/10 - u_*/2 > 0.89 > 2 u_*$, so $a_1 \ge a_2 > u_*$ holds automatically. Taking expectations in~\eqref{eq:quad_minorant} via~\eqref{eq:sym_phi_expect} and $\E[W^2] = (1 - a_1^2 - a_2^2)/3$ yields
+\[
+  24 a_1 a_2 u_*\,\bigl(2 f_S(u_*) - 1\bigr) \ge P(a_1, a_2) := 12 u_*(a_1 + a_2 - u_* - 2 a_1 a_2) - (1 - a_1^2 - a_2^2).
+\]
+Setting $s := a_1 + a_2$ and $d := a_1 - a_2 \ge 0$, we have $2(a_1^2 + a_2^2) = s^2 + d^2 \le 2$ (hence $s \le \sqrt{2}$) and $4 a_1 a_2 = s^2 - d^2$. Substituting these two identities (which are formalized in Lean~4 as \texttt{regime\_1C\_alg\_poly\_identity}) yields
+\[
+  P(a_1, a_2) = \Bigl(\frac{1}{2} - 6 u_*\Bigr) s^2 + 12 u_* s - (1 + 12 u_*^2) + \Bigl(6 u_* + \frac{1}{2}\Bigr) d^2.
+\]
+Since $u_* = \sqrt{2} - 1$, the quadratic $q(s) := (\frac{1}{2} - 6 u_*) s^2 + 12 u_* s - (1 + 12 u_*^2)$ vanishes identically at $s = \sqrt{2}$ (formalized in Lean~4 as \texttt{regime\_1C\_alg\_vanishes\_at\_f2}), with $6 u_* - \frac{1}{2} > 0$ and $6 u_* + \frac{1}{2} > 0$ (\texttt{coeff\_A\_pos}, \texttt{coeff\_B\_pos}). Factoring out $(\sqrt{2} - s)$ gives
+\begin{equation}\label{eq:P_factorization}
+  P(a_1, a_2) = \Bigl(6 u_* - \frac{1}{2}\Bigr)(\sqrt{2} - s)(s - s_0) + \Bigl(6 u_* + \frac{1}{2}\Bigr) d^2,
+\end{equation}
+where the second root is
+\[
+  s_0 := \frac{1 + 12 u_*^2}{\sqrt{2}\,(6 u_* - \frac{1}{2})} = 1.08949337\dots < \frac{11}{10}
+\]
+(proved exactly in $\Z[\sqrt{2}]$ in Lean~4 as \texttt{s0\_lt\_eleven\_tenths}). Consequently, for every $(a_1, a_2)$ in Sub-regime~1C-alg, both terms in~\eqref{eq:P_factorization} are nonnegative, so $2 f_S(u_*) \ge 1$, with equality if and only if $s = \sqrt{2}$ and $d = 0$, i.e.\ $a_1 = a_2 = 1/\sqrt{2}$ and $a_3 = \dots = a_n = 0$ ($a = f_2$).
+
+\paragraph{Sub-regime 1C-rem (compact complement of 1C-alg inside Regime 1C).}
+Every remaining pair $(a_1, a_2)$ in Regime~1C lies in one of the three strips $[3/5, 17/20] \times [9/20, 17/20]$, $[17/20, 9/10] \times [7/20, 11/20]$, or $[9/10, 37/40] \times [3/10, 9/20]$, satisfies $a_1^2 + a_2^2 \le 1$ and $a_2 \le a_1$, and lies outside the algebraic diamond. On any closed box $[a_{1L}, a_{1R}] \times [a_{2L}, a_{2R}]$ with $r_{3,\max}^2 := 1 - a_{1L}^2 - a_{2L}^2 \ge 0$ and $r_{3,\min}^2 := \max(0, 1 - a_{1R}^2 - a_{2R}^2)$, we apply one of two rigorous lower bounds:
+\begin{itemize}
+  \item \textbf{Two-variable layer-cake Chernoff bound} (especially when $r_{3,\max}^2$ is small, including $r_{3,\max}^2 = 0$): Partitioning $[0, 1]$ into $60$ uniform subintervals $[w_k, w_{k+1}]$, we compute rigorous lower bounds $m_k \le \inf_{w \in [w_k, w_{k+1}]} \phi_{a_1, a_2}(w)$ via~\eqref{eq:trapezoid_density}, form the nonincreasing envelope $M_k := \min_{0 \le j \le k} m_j$ ($M_{60} := 0$), and apply Lemma~\ref{lem:subgaussian} ($\Prob(|W| > w) \le \min(1, 2 e^{-3 w^2 / (2 r_{3,\max}^2)})$):
+  \[
+    \E\bigl[\phi_{a_1, a_2}(|W|)\bigr] \ge \sum_{k=0}^{59} (M_k - M_{k+1})\Bigl(1 - \min\bigl(1,\, 2 e^{-3 w_{k+1}^2 / (2 r_{3,\max}^2)}\bigr)\Bigr).
+  \]
+  \item \textbf{Two-factor Fourier Schur-concavity bound} (when $r_{3,\max}^2 > 0$): Choosing a rational upper bound $b_{\mathrm{eff}} \ge \min(a_{2R}, \sqrt{r_{3,\max}^2})$ with $b_{\mathrm{eff}} \le a_{2R}$, we factor out $\sinc(a_1 s)\sinc(a_2 s)$ in~\eqref{eq:fourier_formula} and apply Lemma~\ref{lem:schur_sinc} to $\prod_{j \ge 3} \sinc(a_j s)$, which lies in $[L(r_{3,\max}^2, b_{\mathrm{eff}}; s),\, e^{-r_{3,\min}^2 s^2/6}]$ on $[0, \pi / b_{\mathrm{eff}}]$. The tail on $[\pi/b_{\mathrm{eff}}, \infty)$ is bounded via Lemma~\ref{lem:holder_tail} (or the trivial bound $1$ when $r_{3,\min}^2 \le 1/50$, since $|\sinc(a_1 s)\sinc(a_2 s)| \le (a_{1L} a_{2L} s^2)^{-1}$ is already integrable with closed-form tail $\frac{2}{\pi a_{1L} a_{2L} S_2} D(r_{3,\min}^2, b_{\mathrm{eff}}; S_2)$ on $[S_2, \infty)$, $S_2 = 50$).
+\end{itemize}
+Adaptive dyadic certification in \texttt{verify\_zero\_float.py} covers all of Sub-regime~1C-rem with $199$ certified boxes and minimum lower bound $2 f_S(u_*) \ge 1.00010120 > 1$.
+
+\subsection{Regime 1D: Near-Coordinate Regime (\texorpdfstring{$a_1 \in [37/40, 1)$}{a1 in [37/40, 1)})}
+
+Write $S = a_1 U_1 + R$, where $R := \sum_{j=2}^n a_j U_j$ is independent of $U_1$, symmetric, and satisfies $\sum_{j=2}^n a_j^2 = 1 - a_1^2 > 0$. Since $a_1 \ge 37/40 > u_*$, conditioning on $R$ gives
+\[
+  2 f_S(u_*) = \frac{1}{a_1}\,\Prob(|u_* + R| \le a_1)
+  = \frac{1}{a_1}\bigl(1 - \Prob(R > a_1 - u_*) - \Prob(R > a_1 + u_*)\bigr).
+\]
+By Lemma~\ref{lem:subgaussian}, setting $x := 1 - a_1 \in (0, 3/40]$ and noting $1 - a_1^2 = x(2 - x) \le 2x$, we have
+\[
+  \frac{3(a_1 - u_*)^2}{2(1 - a_1^2)} \ge \frac{A_1}{x}, \qquad
+  \frac{3(a_1 + u_*)^2}{2(1 - a_1^2)} \ge \frac{A_2}{x},
+\]
+where
+\[
+  A_1 := \frac{3(37/40 - u_*)^2}{4} = 0.19567708\dots > \frac{3}{40},
+  \qquad
+  A_2 := \frac{3(37/40 + u_*)^2}{4} > A_1 > \frac{3}{40}
+\]
+(with $A_1 > 3/40$ proved exactly in $\Z[\sqrt{2}]$ in Lean~4 as \texttt{regime\_1D\_A1\_gt\_xmax}). For any $A > 0$, the function $x \mapsto x^{-1} e^{-A/x}$ has derivative $(A - x) x^{-3} e^{-A/x} > 0$ on $(0, A]$, hence is strictly increasing on $(0, 3/40]$. Therefore, for every $a_1 \in [37/40, 1)$,
+\[
+  \frac{\Prob(R > a_1 - u_*) + \Prob(R > a_1 + u_*)}{1 - a_1}
+  \le \frac{e^{-A_1 / (3/40)} + e^{-A_2 / (3/40)}}{3/40}
+  = 0.98141441\dots < 1,
+\]
+certified in FLINT/Arb. Hence $1 - \Prob(R > a_1 - u_*) - \Prob(R > a_1 + u_*) > a_1$, which gives $2 f_S(u_*) > 1$ strictly on all of $[37/40, 1)$.
+
+\subsection{Completion of Proof and Equality Classification for Theorem~\texorpdfstring{\ref{thm:noncentral_hh}}{1.1}}
+
+Combining Regimes~1A, 1B, 1C-alg, 1C-rem, and 1D proves $V_n(a, t_*) \ge 1$ for all $n \ge 2$ and all $a \in S^{n-1}$, with strict inequality everywhere except at $a = \pm e_i$ and $a = (\pm e_i \pm e_j)/\sqrt{2}$ ($i \ne j$). By Lemma~\ref{lem:fourier_unimodal}, $V_n(a, t) \ge V_n(a, t_*) \ge 1$ for every $t \in [0, t_*]$. If $V_n(a, t) = 1$ for some $t \in [0, t_*)$ and $a \ne \pm e_i$, then $1 = V_n(a, t) \ge V_n(a, t_*) \ge 1$ forces $V_n(a, t_*) = 1$, hence $a = (\pm e_i \pm e_j)/\sqrt{2}$; however, for $f_2$, $V_n(f_2, t) = \sqrt{2} - 2t > \sqrt{2} - 2 t_* = 1$ for all $t < t_*$, a contradiction. Finally, for every $t > t_*$, $V_n(f_2, t) = \max(0, \sqrt{2} - 2t) < 1$, confirming sharpness in every dimension $n \ge 2$. \hfill $\square$
+
+\section{Proof of Theorems~\texorpdfstring{\ref{thm:sharp_kr} and~\ref{thm:edgeworth}}{1.3 and 1.4}: Sharp K\"onig and Rudelson Constant}
+
+By Lemma~\ref{lem:fourier_unimodal}, $V_n(e_1, t) = 1 > c^*(1)$ for all $t \in [0, 1/2]$, and for every $a \in S^{n-1} \setminus \{e_1\}$ ($a_1 \ge a_2 > 0$) we have $V_n(a, t) \ge V_n(a, 1/2) = 2 f_S(1)$ for all $t \in [0, 1/2]$. We partition $a \in S^{n-1} \setminus \{e_1\}$ into four exhaustive regimes (coverage formalized in Lean~4 as \texttt{theorem2\_partition\_covers}).
+
+\subsection{Regime 2A: Universal Edgeworth Kurtosis Regime (\texorpdfstring{$0 < a_1 \le 21/50$}{0 < a1 <= 21/50})}
+
+Let $S_4 := \|a\|_4^4 = \sum_{j=1}^n a_j^4$. Note that $a_1^4 \le S_4 \le a_1^2$ and $\sum_{j=1}^n a_j^6 \le a_1^2 S_4$. Set $U_{\max} := 5/2 < \pi$ and define the cutoff $s_{\mathrm{cut}}(a_1) := U_{\max} / a_1$. Since $0 < a_1 \le a_0 := 21/50$, we have $s_{\mathrm{cut}}(a_1) \ge U_{\max} / a_0 = 125/21 \approx 5.9524$.
+
+From the power-series expansion of Euler's product (Lemma~\ref{lem:schur_sinc}),
+\[
+  \log\sinc(u) = -\sum_{k=1}^\infty \frac{2^{2k} |B_{2k}|}{2k\,(2k)!}\,u^{2k}
+  = -\frac{u^2}{6} - \frac{u^4}{180} - \frac{u^6}{2835} - \dots \qquad (0 \le u < \pi),
+\]
+every coefficient of $-\log\sinc(u)$ is strictly positive. Therefore, the remainder ratio
+\[
+  \rho(u) := -\frac{\log\sinc(u) + u^2/6 + u^4/180}{u^6}
+\]
+is strictly increasing on $(0, \pi)$, so for all $u \in (0, U_{\max}]$ we have $0 < \rho(u) \le C_6$, where
+\[
+  C_6 := \rho(5/2) = 0.000700356502\dots
+\]
+For every $s \in [0, s_{\mathrm{cut}}(a_1)]$, we have $a_j s \le U_{\max}$ for all $j$, so setting
+\[
+  R(a, s) := \sum_{j=1}^n \Bigl(\log\sinc(a_j s) + \frac{a_j^2 s^2}{6}\Bigr) \le 0
+\]
+yields $\prod_{j=1}^n \sinc(a_j s) = e^{-s^2 / 6} e^{R(a, s)}$ and the exact two-sided bound
+\[
+  -\frac{S_4}{180}\,s^4 - C_6 a_1^2 S_4\,s^6 \le R(a, s) \le -\frac{S_4}{180}\,s^4.
+\]
+For every $x \le 0$, elementary Taylor bounds give $x \le e^x - 1 \le x + x^2 / 2$. Furthermore, since $S_4 \le a_1^2$, we have
+\[
+  \frac{1}{2} R(a, s)^2 \le \frac{1}{2} a_1^2 S_4 \Bigl(\frac{s^4}{180} + C_6 a_1^2 s^6\Bigr)^2.
+\]
+Using the sign of $\cos(s)$ on $[0, s_{\mathrm{cut}}(a_1)]$ (applying $e^R - 1 \ge R$ where $\cos s \ge 0$, and $e^R - 1 \le R + R^2/2$ where $\cos s < 0$), we obtain
+\begin{align}
+  2 f_S(1) - c^*(1)
+  &= \frac{2}{\pi}\int_0^{s_{\mathrm{cut}}(a_1)} \cos(s)\,e^{-s^2/6}\bigl(e^{R(a, s)} - 1\bigr)\,ds \nonumber \\
+  &\quad + \frac{2}{\pi}\int_{s_{\mathrm{cut}}(a_1)}^\infty \cos(s)\Bigl(\prod_{j=1}^n \sinc(a_j s) - e^{-s^2/6}\Bigr)\,ds \nonumber \\
+  &\ge S_4\Bigl(M_4 - t_{M_4}(a_1) - a_1^2 \bigl(E_+ + E_-(a_1)\bigr)\Bigr) - T(a_1), \label{eq:edgeworth_decomp}
+\end{align}
+where:
+\begin{enumerate}
+  \item $M_4 := \frac{2}{\pi}\int_0^\infty \cos(s)\,e^{-s^2/6}\bigl(-\frac{s^4}{180}\bigr)\,ds$. Differentiating $\frac{2}{\pi}\int_0^\infty \cos(u s)\,e^{-s^2/6}\,ds = \sqrt{\frac{6}{\pi}}\,e^{-3 u^2 / 2}$ four times with respect to $u$ yields for general $u = 2t$:
+  \begin{equation}\label{eq:hermite_identity}
+    \frac{2}{\pi}\int_0^\infty \cos(2 t s)\,e^{-s^2/6}\Bigl(-\frac{s^4}{180}\Bigr)\,ds
+    = -\frac{1}{20}\,H_4(2\sqrt{3}\,t)\,V_\infty(t).
+  \end{equation}
+  At $t = 1/2$, $2\sqrt{3}\,t = \sqrt{3}$ and $H_4(\sqrt{3}) = 9 - 18 + 3 = -6$ (formalized in Lean~4 as \texttt{edgeworth\_H4\_at\_half}), giving $M_4 = \frac{3}{10} c^*(1) \approx 0.09250820 > 0$.
+  \item $t_{M_4}(a_1) := \frac{2}{\pi}\int_{s_{\mathrm{cut}}(a_1)}^\infty e^{-s^2/6}\frac{s^4}{180}\,ds \le t_{M_4}(a_0)$.
+  \item $E_+ := \frac{2}{\pi}\int_0^\infty \cos_+(s)\,e^{-s^2/6}\,C_6 s^6\,ds$, and
+  \[
+    E_-(a_1) := \frac{2}{\pi}\int_0^\infty \cos_-(s)\,e^{-s^2/6}\,\frac{1}{2}\Bigl(\frac{s^4}{180} + C_6 a_1^2 s^6\Bigr)^2\,ds \le E_-(a_0).
+  \]
+  \item For the remainder tail $T(a_1)$ on $[s_{\mathrm{cut}}(a_1), \infty)$, notice that on $[s_{\mathrm{cut}}(a_1), \pi/a_1]$ we have $0 \le \prod_j \sinc(a_j s) \le e^{-s^2/6}$ (by Lemma~\ref{lem:schur_sinc}), so $|\prod_j \sinc(a_j s) - e^{-s^2/6}| \le e^{-s^2/6}$; and on $[\pi/a_1, \infty)$, Lemma~\ref{lem:holder_tail} bounds $|\prod_j \sinc(a_j s)|$ by $D(1, a_1; s) \le e^{-s^2/6} + \min(c_1, (a_1 s)^{-1})^{1/a_1^2}$. Dividing by $S_4 \ge a_1^4$ gives
+  \[
+    \frac{T(a_1)}{S_4} \le \frac{T(a_1)}{a_1^4} \le T_{\mathrm{gauss}}(a_1) + T_{\mathrm{sinc}}(a_1),
+  \]
+  where, using the elementary Gaussian tail $\int_B^\infty e^{-s^2/6}\,ds \le \frac{3}{B} e^{-B^2/6}$ ($B > 0$) and substituting $u = a_1 s$ in the $\sinc$ tail,
+  \begin{align*}
+    T_{\mathrm{gauss}}(a_1) &:= \frac{2}{\pi}\left(\frac{3}{U_{\max} a_1^3}\,e^{-U_{\max}^2 / (6 a_1^2)} + \frac{3}{\pi a_1^3}\,e^{-\pi^2 / (6 a_1^2)}\right), \\
+    T_{\mathrm{sinc}}(a_1) &:= \frac{2}{\pi a_1^5}\int_\pi^\infty \min\!\Bigl(c_1, \frac{1}{u}\Bigr)^{1/a_1^2}\,du
+    = \frac{2}{\pi a_1^5}\left[\Bigl(\frac{1}{c_1} - \pi\Bigr) c_1^{1/a_1^2} + \frac{c_1^{1/a_1^2 - 1}}{1/a_1^2 - 1}\right].
+  \end{align*}
+\end{enumerate}
+
+Crucially, every single error term is provably increasing on $(0, a_0]$: for $a_1 \in (0, 21/50]$,
+\[
+  \frac{d}{da_1}\Bigl(a_1^{-3} e^{-K / a_1^2}\Bigr) = a_1^{-6}(2K - 3 a_1^2) e^{-K / a_1^2} > 0
+\]
+for both $K = U_{\max}^2 / 6 = 25/24$ and $K = \pi^2 / 6$ (since $2K > 2 > 3 a_0^2 = 0.5292$); similarly,
+\[
+  \frac{d}{da_1}\Bigl(a_1^{-5} c_1^{1/a_1^2}\Bigr) = a_1^{-8}\bigl(2\log(1/c_1) - 5 a_1^2\bigr) c_1^{1/a_1^2} > 0
+\]
+since $2\log(1/c_1) \approx 3.0537 > 5 a_0^2 = 0.882$, and $(1/a_1^2 - 1)^{-1}$ is also increasing in $a_1$. Therefore, for \emph{every} $n \ge 2$ and \emph{every} $a \in S^{n-1}$ with $0 < a_1 \le 21/50$,
+\begin{align*}
+  \frac{2 f_S(1) - c^*(1)}{S_4}
+  &\ge M_4 - t_{M_4}(a_0) - a_0^2\bigl(E_+ + E_-(a_0)\bigr) - T_{\mathrm{gauss}}(a_0) - T_{\mathrm{sinc}}(a_0) \\
+  &\ge c_0 := 0.00244483075 > 0,
+\end{align*}
+certified in FLINT/Arb in \texttt{verify\_zero\_float.py}. This simultaneously proves Regime~2A of Theorem~\ref{thm:sharp_kr} and the quantitative stability inequality~\eqref{eq:quant_stab} of Theorem~\ref{thm:edgeworth}(2). Moreover, as $\|a\|_\infty \to 0$, every error term in~\eqref{eq:edgeworth_decomp} vanishes while $M_4$ generalizes via~\eqref{eq:hermite_identity} to $-\frac{1}{20} H_4(2\sqrt{3}\,t) V_\infty(t)$, proving~\eqref{eq:edgeworth_asymp} and the sign-change behavior across $t_{\mathrm{Edg}}$ (with $H_4(2\sqrt{3}\,t_*) > 0 > H_4(\sqrt{3})$ formalized in Lean~4 as \texttt{edgeworth\_H4\_pos\_at\_tStar} and \texttt{edgeworth\_H4\_at\_half}), completing the proof of Theorem~\ref{thm:edgeworth}.
+
+\subsection{Regime 2B: One Dominant Coordinate (\texorpdfstring{$a_1 \in [21/50, 19/25]$ and $a_2 \le 9/20$}{a1 in [21/50, 19/25], a2 <= 9/20})}
+
+Factor out $\sinc(a_1 s)$ in~\eqref{eq:fourier_formula} at $u = 1$ and apply Lemmas~\ref{lem:schur_sinc} and~\ref{lem:holder_tail} to the remaining $(n-1)$ coordinates, with $b_0 = a_R$ on each subinterval $[a_L, a_R] \subset [21/50, 9/20]$ (since $a_2 \le a_1 \le a_R$) and $b_0 = 9/20$ on $[9/20, 19/25]$ (where $r_{\min}^2 = 1 - (19/25)^2 = 264/625 > 81/400 = (9/20)^2$, formalized in Lean~4 as \texttt{regime\_2B\_cutoff\_feasible}). To eliminate cosine-oscillation wrapping in ball arithmetic, \texttt{verify\_zero\_float.py} partitions $[0, \pi/b_0]$ at the exact zeros $(2j + 1)\pi / 2$ of $\cos(s)$ and integrates $\cos(s)$ analytically on each subpanel $[s_k, s_{k+1}]$:
+\[
+  \int_{s_k}^{s_{k+1}} \cos(s)\,H(s)\,ds \ge \bigl(\sin s_{k+1} - \sin s_k\bigr) \cdot \begin{cases}
+    \underline{H}_k, & \cos(s) \ge 0 \text{ on } [s_k, s_{k+1}], \\
+    \overline{H}_k, & \cos(s) \le 0 \text{ on } [s_k, s_{k+1}],
+  \end{cases}
+\]
+where $[\underline{H}_k, \overline{H}_k]$ is the certified Arb enclosure of $\sinc([a_L, a_R] s)\phi(s)$ over $\phi(s)$ lying between $L(r_{\max}^2, b_0; s)$ and $e^{-r_{\min}^2 s^2/6}$. Adaptive subdivision certifies all of $[21/50, 19/25]$ in $102$ intervals with minimum certified lower bound $2 f_S(1) \ge 0.30836219 > c^*(1)$.
+
+\subsection{Regime 2C: Two Large Coordinates (\texorpdfstring{$a_1 \in [9/20, 19/25]$ and $a_2 \ge 9/20$}{a1 in [9/20, 19/25], a2 >= 9/20})}
+
+On the compact region $a_1 \in [9/20, 19/25]$, $a_2 \in [9/20, \min(a_1, \sqrt{1 - a_1^2})]$, we apply the same two-factor Fourier Schur-concavity bound (using exact cosine-weighted Arb integration) and two-variable layer-cake Chernoff bound (when $r_{3,\max}^2 \le 1/16$) as in Sub-regime~1C-rem, with $u = 1$ in place of $u_*$. Adaptive dyadic box certification in \texttt{verify\_zero\_float.py} closes the entire region in $1661$ certified boxes with minimum lower bound $2 f_S(1) \ge 0.30836078 > c^*(1)$.
+
+\subsection{Regime 2D: Near-Coordinate Regime (\texorpdfstring{$a_1 \in [19/25, 1)$}{a1 in [19/25, 1)}) via Ball's Cube Slicing Theorem}
+
+Write $S = a_1 U_1 + R$, where $R := \sum_{j=2}^n a_j U_j$ is independent of $U_1$, symmetric, and satisfies $\sum_{j=2}^n a_j^2 = 1 - a_1^2 > 0$. Conditioning on $R$ at $u = 1$ gives
+\[
+  2 f_S(1) = \frac{1}{a_1}\,\Prob\bigl(|1 + R| \le a_1\bigr)
+  = \frac{1}{a_1}\,\Prob\bigl(1 - a_1 \le R \le 1 + a_1\bigr).
+\]
+By symmetry of $R$, $\Prob(R \ge 0) = 1/2$, so
+\begin{equation}\label{eq:ball_split}
+  \Prob(1 - a_1 \le R \le 1 + a_1) = \frac{1}{2} - \Prob(0 \le R < 1 - a_1) - \Prob(R > 1 + a_1).
+\end{equation}
+Let $\tilde{S} := R / \sqrt{1 - a_1^2} = \sum_{j=2}^n \tilde{a}_j U_j$ with $\tilde{a} \in S^{n-2}$. By Keith Ball's cube slicing theorem~\cite[Theorem~1]{Ball1986} (together with unimodality of $f_{\tilde{S}}$), the probability density of $\tilde{S}$ satisfies $f_{\tilde{S}}(x) \le f_{\tilde{S}}(0) = \frac{1}{2} V_{n-1}(\tilde{a}, 0) \le \frac{1}{\sqrt{2}}$ for every $x \in \R$ (which also holds trivially when $n = 2$, since then $\tilde{S} = U_2$ has density $\frac{1}{2} < \frac{1}{\sqrt{2}}$). Rescaling by $\sqrt{1 - a_1^2}$ yields $f_R(x) \le \frac{1}{\sqrt{2(1 - a_1^2)}}$ for all $x \in \R$, whence
+\[
+  \Prob(0 \le R < 1 - a_1) \le \frac{1 - a_1}{\sqrt{2(1 - a_1^2)}} = \sqrt{\frac{1 - a_1}{2(1 + a_1)}}.
+\]
+Meanwhile, Lemma~\ref{lem:subgaussian} gives
+\[
+  \Prob(R > 1 + a_1) \le \exp\!\left(-\frac{3(1 + a_1)^2}{2(1 - a_1^2)}\right)
+  = \exp\!\left(-\frac{3(1 + a_1)}{2(1 - a_1)}\right).
+\]
+Substituting both bounds into~\eqref{eq:ball_split}, we obtain for every $a_1 \in [19/25, 1)$:
+\[
+  a_1\bigl(2 f_S(1) - c^*(1)\bigr) \ge \psi(a_1) := \frac{1}{2} - \sqrt{\frac{1 - a_1}{2(1 + a_1)}} - c^*(1)\,a_1 - \exp\!\left(-\frac{3(1 + a_1)}{2(1 - a_1)}\right).
+\]
+Let $g(a_1) := \sqrt{\frac{1 - a_1}{2(1 + a_1)}}$. Differentiating gives $g'(a_1) = -\bigl((1 + a_1)\sqrt{2(1 - a_1^2)}\bigr)^{-1}$, and since $\frac{d}{da_1}\bigl((1 + a_1)^3(1 - a_1)\bigr) = 2(1 + a_1)^2(1 - 2 a_1) < 0$ for all $a_1 > 1/2$, the denominator $(1 + a_1)\sqrt{2(1 - a_1^2)}$ is strictly decreasing on $[19/25, 1)$. Hence $-g'(a_1) - c^*(1)$ is strictly increasing on $[19/25, 1)$, and at the left endpoint $a_1 = 19/25$ FLINT/Arb certifies
+\[
+  -g'(19/25) - c^*(1) = 0.30981283\dots > 0.
+\]
+Since $-\exp\bigl(-\frac{3(1 + a_1)}{2(1 - a_1)}\bigr)$ is also strictly increasing on $[19/25, 1)$, the function $\psi(a_1)$ is strictly increasing on $[19/25, 1)$. Its infimum is therefore attained at $a_1 = 19/25$, where FLINT/Arb certifies
+\[
+  \frac{1}{19/25}\left(\frac{1}{2} - g(19/25) - \exp\!\left(-\frac{3(1 + 19/25)}{2(1 - 19/25)}\right)\right) = 0.31429843\dots > c^*(1).
+\]
+Thus $2 f_S(1) > c^*(1)$ strictly for all $a_1 \in [19/25, 1)$.
+
+\subsection{Completion of Proof and Sharpness of Theorem~\texorpdfstring{\ref{thm:sharp_kr}}{1.3}}
+
+Combining Regimes~2A, 2B, 2C, and 2D with Lemma~\ref{lem:fourier_unimodal} establishes $V_n(a, t) > c^*(1)$ for all $n \ge 2$, all $a \in S^{n-1}$, and all $t \in [0, 1/2]$. Finally, along the main diagonal $f_n = n^{-1/2}(1, \dots, 1)$, the local central limit theorem (or directly~\eqref{eq:edgeworth_asymp} in Theorem~\ref{thm:edgeworth}) yields
+\[
+  V_n(f_n, 1/2) = c^*(1)\left(1 + \frac{3}{10 n} + O(n^{-2})\right) \longrightarrow c^*(1) \quad (n \to \infty),
+\]
+proving that $c^*(1) = \sqrt{6/\pi}\,e^{-3/2}$ is the exact dimension-free infimum. \hfill $\square$
+
+\appendix
+\section{Complete Verification Certificates and Benchmark Table}
+
+For self-contained reproducibility, Table~\ref{tab:certs} records every certified constant, rational cutoff, interval/box count, and lower bound emitted by \texttt{verify/verify\_zero\_float.py} (AST $(0,0,0)$, FLINT/Arb working precision $40$ decimal digits) and independently verified at $50$ decimal digits by \texttt{verify/hp\_check.py}. Table~\ref{tab:polya} reports exact P\'olya B-spline values along the $k$-coordinate diagonals $f_k$ at $t = t_*$ and $t = 1/2$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact certified parameters and bounds from \texttt{verify\_zero\_float.py} (FLINT/Arb, 40 dps, AST $(0,0,0)$).}\label{tab:certs}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.3cm} l >{\raggedright\arraybackslash}p{5.5cm} @{}}
+\toprule
+\textbf{Regime / Constant} & \textbf{Exact Domain / Formula} & \textbf{Count} & \textbf{Certified Value / Bound} \\
+\midrule
+$u_* = \sqrt{2}-1$ & $2 t_*$, exact in $\Z[\sqrt{2}]$ & 1 & $0.414213562373095$ \\
+$t_* = (\sqrt{2}-1)/2$ & Sharp Hadwiger-Hensley threshold & 1 & $0.207106781186548$ \\
+$t_{\mathrm{Edg}}$ & $\frac{1}{2}\sqrt{1 - \sqrt{2/3}}$ (Hermite root) & 1 & $0.214186495298066$ \\
+$c^*(1)$ & $\sqrt{6/\pi}\,e^{-3/2}$ (sharp KR) & 1 & $0.308360659607539$ \\
+$17 c^*(1)$ & Improvement factor over $1/17$ & 1 & $5.2421312133$ \\
+$c_1 = |\sinc(u_1)|$ & $u_1 \in (4.493409, 4.493410)$ & 1 & $\le 0.2172336493$ \\
+\midrule
+Thm.~1, Reg.~1A & $a_1 \le 3/5$, $S_{\max} = 60$ & 1 & $\mathrm{LB} = 1.0054048474 > 1$ \\
+Thm.~1, Reg.~1B & $a_1 \in [3/5, 37/40]$, $a_2 \le b_1(a_1)$ & 40 int. & $\min\mathrm{LB} = 1.0003921783 > 1$ \\
+Thm.~1, Reg.~1C-alg & $a_1+a_2 \ge 11/10$, $a_1-a_2 \le u_*/2$ & exact & $s_0 = 1.0894933745 < 11/10$ \\
+Thm.~1, Reg.~1C-rem & Complement of 1C-alg & 199 box & $\min\mathrm{LB} = 1.0001012047 > 1$ \\
+Thm.~1, Reg.~1D & $a_1 \in [37/40, 1)$, Chernoff & analytic & $A_1 = 0.1956770886$, ratio $= 0.9814144197 < 1$ \\
+\midrule
+Thm.~2, Reg.~2A & $0 < a_1 \le 21/50$, $U_{\max} = 5/2$ & analytic & $C_6 = 0.000700356502$, $c_0 \ge 0.00244483075 > 0$ \\
+Thm.~2, Reg.~2B & $a_1 \in [21/50, 19/25]$, $a_2 \le 9/20$ & 102 int. & $\min\mathrm{LB} = 0.3083621994 > c^*(1)$ \\
+Thm.~2, Reg.~2C & $a_1 \in [9/20, 19/25]$, $a_2 \ge 9/20$ & 1661 box & $\min\mathrm{LB} = 0.3083607865 > c^*(1)$ \\
+Thm.~2, Reg.~2D & $a_1 \in [19/25, 1)$, Ball + Chernoff & analytic & $\mathrm{deriv} \ge 0.3098128345 > 0$, $\mathrm{LB} = 0.3142984399 > c^*(1)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact P\'olya B-spline values of $V_k(f_k, t)$ at $t = t_*$ and $t = 1/2$ (50-digit \texttt{mpmath} check).}\label{tab:polya}
+\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$k$ & $V_k(f_k, t_*)$ & $V_k(f_k, 1/2)$ & $V_k(f_k, 1/2) - c^*(1)$ \\
+\midrule
+2  & $1.000000000000$ & $0.414213562373$ & $+0.105852902766$ \\
+3  & $1.076158402821$ & $0.348076211353$ & $+0.039715551746$ \\
+4  & $1.061255394691$ & $0.333333333333$ & $+0.024972673726$ \\
+5  & $1.065298451817$ & $0.329915028125$ & $+0.021554368518$ \\
+6  & $1.065720886948$ & $0.325615595404$ & $+0.017254935796$ \\
+8  & $1.066623595318$ & $0.320926946738$ & $+0.012566287130$ \\
+10 & $1.067075372015$ & $0.318239002762$ & $+0.009878343154$ \\
+15 & $1.067600840003$ & $0.314800161432$ & $+0.006439501824$ \\
+20 & $1.067830330288$ & $0.313137388068$ & $+0.004776728461$ \\
+$\infty$ & $1.068416640229$ & $0.308360659608$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{Ball1986}
+K.~Ball,
+\emph{Cube slicing in $\R^n$},
+Proc. Amer. Math. Soc. \textbf{97} (1986), no.~3, 465-473.
+
+\bibitem{BartheKoldobsky2003}
+F.~Barthe and A.~Koldobsky,
+\emph{Extremal slabs in the cube and the Laplace transform},
+Adv. Math. \textbf{174} (2003), no.~1, 89-114.
+
+\bibitem{Brandenburg2026}
+M.-C.~Brandenburg, J.~A.~De Loera, Y.~Luo, and C.~Meroni,
+\emph{Critical moments of slices and slabs of the cube (and other polyhedral norms)},
+arXiv preprint (2026).
+
+\bibitem{Hadwiger1972}
+H.~Hadwiger,
+\emph{Gitterperiodische Punktmengen und Isoperimetrie},
+Monatsh. Math. \textbf{76} (1972), 410-418.
+
+\bibitem{Hensley1979}
+D.~Hensley,
+\emph{Slicing the cube in $\R^n$ and probability (bounds for the measure of a central cube slice in $\R^n$ by probability methods)},
+Proc. Amer. Math. Soc. \textbf{73} (1979), no.~1, 95-100.
+
+\bibitem{Karamata1932}
+J.~Karamata,
+\emph{Sur une in\'egalit\'e relative aux fonctions convexes},
+Publ. Math. Univ. Belgrade \textbf{1} (1932), 145-148.
+
+\bibitem{Konig2021}
+H.~K\"onig,
+\emph{Non-central sections of the simplex, the cross-polytope and the cube},
+Adv. Math. \textbf{376} (2021), 107458.
+
+\bibitem{KonigKoldobsky2011}
+H.~K\"onig and A.~Koldobsky,
+\emph{Volumes of low-dimensional slabs and sections in the cube},
+Adv. in Appl. Math. \textbf{47} (2011), no.~4, 894-907.
+
+\bibitem{KonigRudelson2020}
+H.~K\"onig and M.~Rudelson,
+\emph{On the volume of non-central sections of a cube},
+Adv. Math. \textbf{360} (2020), 106929.
+
+\bibitem{MSZZ2013}
+J.~Moody, C.~Stone, D.~Zach, and A.~Zvavitch,
+\emph{A remark on the extremal non-central sections of the unit cube},
+Discrete Comput. Geom. \textbf{49} (2013), no.~2, 344-355.
+
+\bibitem{NayarTkocz2023}
+P.~Nayar and T.~Tkocz,
+\emph{Extremal sections and projections of certain convex bodies: a survey},
+Harmonic Analysis and Convexity, Adv. Anal. Geom. \textbf{9} (2023), 343-390; arXiv:2210.11185.
+
+\bibitem{Pournin2021}
+L.~Pournin,
+\emph{Shallow sections of the hypercube},
+Israel J. Math. \textbf{255} (2023), 685-704; arXiv:2104.08638.
+
+\bibitem{Pournin2023}
+L.~Pournin,
+\emph{Local extrema for hypercube sections},
+J. Geom. Anal. \textbf{34} (2024), 178; arXiv:2303.00507.
+
+\bibitem{Wintner1938}
+A.~Wintner,
+\emph{Asymptotic Distributions and Infinite Convolutions},
+Edwards Brothers, Ann Arbor, MI, 1938.
+
+\end{thebibliography}
+
+\end{document}
