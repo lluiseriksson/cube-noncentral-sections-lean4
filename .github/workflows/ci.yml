@@ -20,7 +20,9 @@ jobs:
           pip install python-flint mpmath pytest
       - name: Run zero-float FLINT-Arb certification (AST 0,0,0)
         run: python verify/verify_zero_float.py
-      - name: Run 50-digit independent mpmath check
+      - name: Run second independent mpmath.iv interval verifier
+        run: python verify/independent_iv_check.py
+      - name: Run non-rigorous 50-digit mpmath cross-check
         run: python verify/hp_check.py
       - name: Run pytest suite with adversarial negative controls
         run: pytest -W error -v

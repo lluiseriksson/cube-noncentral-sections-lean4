@@ -59,6 +59,7 @@ def main():
         ("T1_regime_1D_ratio", extract_mid_prefix(certs["T1_regime_1D_ratio"], 7)),
         ("T2_regime_2A_C6", extract_mid_prefix(certs["T2_regime_2A_C6"], 9)),
         ("T2_regime_2A_c0", extract_mid_prefix(certs["T2_regime_2A_c0"], 8)),
+        ("T3_uniform_K", extract_mid_prefix(certs["T3_uniform_K"], 6)),
         ("T2_regime_2B_intervals", str(certs["T2_regime_2B_intervals"])),
         ("T2_regime_2B_min_LB", extract_mid_prefix(certs["T2_regime_2B_min_LB"], 7)),
         ("T2_regime_2C_boxes", str(certs["T2_regime_2C_boxes"])),

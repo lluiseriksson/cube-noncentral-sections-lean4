@@ -19,17 +19,20 @@ Let $Q_n = [-1/2, 1/2]^n \subset \mathbb{R}^n$ ($n \ge 2$), $a \in S^{n-1}$, $t 
    $$V_n(a, t) > \sqrt{\frac{6}{\pi}}\,e^{-3/2} \approx 0.3083606596,$$
    and this constant is sharp (attained in the limit $n \to \infty$ along $f_n = (1,\dots,1)/\sqrt{n}$ as $t \uparrow 1/2$), improving the $1/17$ lower bound of Konig and Rudelson (*Adv. Math.* 360, 2020, Theorem 1.1, $d=1$) by a factor of $5.2421\times$ to the exact dimension-free optimum.
 
-3. **Theorem 3 (Quantitative $\|a\|_4^4$ Edgeworth Stability and Phase-Transition Threshold):**
-   For all $n \ge 2$ and all $a \in S^{n-1}$ with $\|a\|_\infty \le 21/50$,
-   $$V_n(a, 1/2) - \sqrt{\frac{6}{\pi}}\,e^{-3/2} \ge c_0\,\|a\|_4^4 \qquad (c_0 = 0.00244483075 > 0),$$
-   with exact asymptotic leading coefficient $\frac{3}{10}\sqrt{6/\pi}\,e^{-3/2}\|a\|_4^4$, governed by the fourth-order Hermite sign change at $t_{\mathrm{Edg}} = \frac{1}{2}\sqrt{1 - \sqrt{2/3}} \approx 0.2141865$.
+3. **Theorem 3 (Uniform Non-Asymptotic Edgeworth Expansion and Stability):**
+   Uniformly for all $t \in \mathbb{R}$, all $n \ge 2$, and all $a \in S^{n-1}$ with $\|a\|_\infty \le 21/50$,
+   $$\left|V_n(a, t) - V_\infty(t) + \frac{1}{20} H_4(2\sqrt{3}\,t) V_\infty(t)\,\|a\|_4^4\right| \le 1.208441\,\|a\|_\infty^2\,\|a\|_4^4,$$
+   and at $t = 1/2$,
+   $$V_n(a, 1/2) - \sqrt{\frac{6}{\pi}}\,e^{-3/2} \ge c_0\,\|a\|_4^4 \qquad (c_0 = 0.00451411133 > 0),$$
+   governed by the fourth-order Hermite sign change at $t_{\mathrm{Edg}} = \frac{1}{2}\sqrt{1 - \sqrt{2/3}} \approx 0.2141865$.
 
 ## Verification Layers
 
 | Layer | Command | Scope |
 |---|---|---|
-| Zero-float FLINT/Arb certificate | `python verify/verify_zero_float.py` | Strict AST `(0,0,0)`, 40-dps FLINT `arb` ball arithmetic covering all analytic and interval/box regimes of Theorems 1, 2, 3 |
-| 50-digit independent check | `python verify/hp_check.py` | Independent 50-digit `mpmath` cross-check (`HP_ALL_PASS`) |
+| Primary FLINT/Arb certificate | `python verify/verify_zero_float.py` | Strict AST `(0,0,0)`, 40-dps FLINT `arb` ball arithmetic covering all regimes; emits `certificates.json` and full `box_certificates.json` |
+| Independent `mpmath.iv` verifier | `python verify/independent_iv_check.py` | Second independent 30-dps interval-arithmetic engine verifying all analytic regimes and worst-case intervals/boxes |
+| Non-rigorous 50-digit check | `python verify/hp_check.py` | Non-rigorous 50-digit floating-point `mpmath` cross-check (`HP_ALL_PASS`) |
 | Test suite + negative controls | `pytest -W error -v` | AST gate, certificate schema, adversarial sharpness & boundary failure tests |
-| Lean 4.36.0 (`Init`-only) | `cd lean && lake build CubeSections AuditAxioms` | 26 exact algebraic, combinatorial, `Z[sqrt(2)]`, Hermite, and rational-coverage theorems; standard axioms subset of `{propext, Quot.sound}` |
+| Lean 4.36.0 (`Init`-only) | `cd lean && lake build CubeSections AuditAxioms` | 26 discrete/algebraic side-condition theorems (`Z[sqrt(2)]`, factorial, Hermite, integer-scaled cutoffs); axioms subset of `{propext, Quot.sound}` |
 | Paper digit parity | `python verify/check_tex_parity.py` | Verifies every certified numerical constant in `paper/main.tex` matches `verify/certificates.json` |
