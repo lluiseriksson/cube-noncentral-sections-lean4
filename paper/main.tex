@@ -55,9 +55,9 @@ Second, we determine the exact sharp dimension-free constant in the K\"onig and 
 \[
   V_n(a, t) > c^*(1) := \sqrt{\frac{6}{\pi}}\,e^{-3/2} \approx 0.30836066,
 \]
-and the constant $c^*(1)$ is sharp, attained in the limit $n \to \infty$ along the main diagonal $f_n = (1, \dots, 1)/\sqrt{n}$ as $t \uparrow 1/2$. This improves the explicit bound $c(1) = 1/17 \approx 0.05882$ of K\"onig and Rudelson by a factor of $5.2421\times$ to the exact global infimum.
+and the constant $c^*(1)$ is sharp, attained at $t = 1/2$ in the limit $n \to \infty$ along the main diagonal $f_n = (1, \dots, 1)/\sqrt{n}$. This improves the explicit bound $c(1) = 1/17 \approx 0.05882$ of K\"onig and Rudelson by a factor of $5.2421\times$ to the exact global infimum.
 
-Third, we prove a uniform non-asymptotic two-sided fourth-order Edgeworth expansion for all $t \in \R$, all $n \ge 2$, and all $a \in S^{n-1}$ with $\|a\|_\infty \le 21/50$, with explicit remainder constant $K = 1.208441$, together with the quantitative stability bound $V_n(a, 1/2) - c^*(1) \ge c_0\,\|a\|_4^4$ ($c_0 = 0.00451411 > 0$), governed by the fourth-order Hermite sign change at $t_{\mathrm{Edg}} = \frac{1}{2}\sqrt{1 - \sqrt{2/3}} \approx 0.21418650$. The proof combines Schur-concavity of $\log\sinc(\sqrt{v})$, an analytic H\"older tail dominant, a closed-form quadratic minorant near $f_2$, sub-Gaussian Chernoff bounds, and Keith Ball's (1986) cube slicing theorem. Exact integer, rational-cutoff, and $\Z[\sqrt{2}]$ algebraic side conditions are machine-checked in \texttt{Init}-only Lean~4.36.0 (26 theorems with standard axioms contained in $\{\mathrm{propext}, \mathrm{Quot.sound}\}$), and all transcendental interval enclosures are certified via zero-float FLINT/Arb ball arithmetic and cross-checked with an independent \texttt{mpmath.iv} interval verifier.
+Third, we prove a uniform non-asymptotic two-sided fourth-order Edgeworth expansion for all $t \in \R$, all $n \ge 2$, and all $a \in S^{n-1}$ with $\|a\|_\infty \le 21/50$, with explicit remainder constant $K = 1.20$ (using exact closed-form Gaussian moments), together with the quantitative stability bound $V_n(a, 1/2) - c^*(1) \ge c_0\,\|a\|_4^4$ ($c_0 = 0.004514 > 0$), governed by the fourth-order Hermite sign change at $t_{\mathrm{Edg}} = \frac{1}{2}\sqrt{1 - \sqrt{2/3}} \approx 0.21418650$. The proof combines Schur-concavity of $\log\sinc(\sqrt{v})$, an analytic H\"older tail dominant, a closed-form quadratic minorant near $f_2$, sub-Gaussian Chernoff bounds, and Keith Ball's (1986) cube slicing theorem. Exact integer, rational-cutoff, and $\Z[\sqrt{2}]$ algebraic side conditions are machine-checked in \texttt{Init}-only Lean~4.36.0 (26 theorems with standard axioms contained in $\{\mathrm{propext}, \mathrm{Quot.sound}\}$), and all transcendental interval enclosures are certified via zero-float FLINT/Arb ball arithmetic and cross-checked with an independent \texttt{mpmath.iv} interval verifier.
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -126,10 +126,10 @@ the unique root of $H_4(2\sqrt{3}\,t) = 144 t^4 - 72 t^2 + 3 = 0$ in $(0, 1/2)$,
     \left|V_n(a, t) - V_\infty(t) + \frac{1}{20}\,H_4(2\sqrt{3}\,t)\,V_\infty(t)\,\|a\|_4^4\right|
     \le K\,\|a\|_\infty^2\,\|a\|_4^4,
   \end{equation}
-  with explicit constant $K := 1.208441$. In particular, for $t \in [0, t_{\mathrm{Edg}})$ we have $H_4(2\sqrt{3}\,t) > 0$, so finite diagonals $f_k$ with sufficiently large $k$ lie strictly below $V_\infty(t)$; whereas for $t \in (t_{\mathrm{Edg}}, 1/2]$ we have $H_4(2\sqrt{3}\,t) < 0$ (with $H_4(\sqrt{3}) = -6$ at $t = 1/2$), so $V_n(a, t)$ approaches $V_\infty(t)$ from above at rate $+\frac{3}{10} c^*(1)\|a\|_4^4$ when $t = 1/2$.
+    with explicit constant $K := 1.20$ (certified $K \le 1.1965$). In particular, for $t \in [0, t_{\mathrm{Edg}})$ we have $H_4(2\sqrt{3}\,t) > 0$, so finite diagonals $f_k$ with sufficiently large $k$ lie strictly below $V_\infty(t)$; whereas for $t \in (t_{\mathrm{Edg}}, 1/2]$ we have $H_4(2\sqrt{3}\,t) < 0$ (with $H_4(\sqrt{3}) = -6$ at $t = 1/2$), so $V_n(a, t)$ approaches $V_\infty(t)$ from above at rate $+\frac{3}{10} c^*(1)\|a\|_4^4$ when $t = 1/2$.
   \item Uniformly for every $n \ge 2$ and every $a \in S^{n-1}$ with $\|a\|_\infty \le 21/50$,
   \begin{equation}\label{eq:quant_stab}
-    V_n(a, 1/2) - c^*(1) \ge c_0\,\|a\|_4^4, \qquad c_0 := 0.00451411133 > 0.
+    V_n(a, 1/2) - c^*(1) \ge c_0\,\|a\|_4^4, \qquad c_0 := 0.004514 > 0.
   \end{equation}
 \end{enumerate}
 \end{theorem}
@@ -451,10 +451,10 @@ where
   T_{\mathrm{sinc}}(a_1) &:= \frac{2}{\pi a_1^5}\int_\pi^\infty \min\!\Bigl(c_1, \frac{1}{u}\Bigr)^{1/a_1^2}\,du
   = \frac{2}{\pi a_1^5}\left[\Bigl(\frac{1}{c_1} - \pi\Bigr) c_1^{1/a_1^2} + \frac{c_1^{1/a_1^2 - 1}}{1/a_1^2 - 1}\right].
 \end{align*}
-Similarly, integrating by parts twice bounds the truncated fourth-moment tail $t_{M_4}(a_1) := \frac{2}{\pi}\int_{B}^\infty e^{-s^2/6}\frac{s^4}{180}\,ds$ (with $B := U_{\max}/a_1$):
+Similarly, integrating by parts twice yields the exact identity for the truncated fourth-moment tail $t_{M_4}(a_1) := \frac{2}{\pi}\int_{B}^\infty e^{-s^2/6}\frac{s^4}{180}\,ds$ (with $B := U_{\max}/a_1$):
 \begin{align}
-  t_{M_4}(a_1) &= \frac{2}{180\pi}\left((3 B^3 + 9 B)\,e^{-B^2/6} + 9\int_B^\infty e^{-s^2/6}\,ds\right) \nonumber \\
-  &\le \frac{2}{180\pi}\Bigl(3 B^3 + 9 B + \frac{27}{B}\Bigr) e^{-B^2/6} =: t_{M_4}^{\mathrm{Mills}}(a_1). \label{eq:tM4_mills}
+  t_{M_4}(a_1) &= \frac{2}{180\pi}\left((3 B^3 + 27 B)\,e^{-B^2/6} + 27\int_B^\infty e^{-s^2/6}\,ds\right) \nonumber \\
+  &\le \frac{2}{180\pi}\Bigl(3 B^3 + 27 B + \frac{81}{B}\Bigr) e^{-B^2/6} =: t_{M_4}^{\mathrm{Mills}}(a_1). \label{eq:tM4_mills}
 \end{align}
 
 \paragraph{Proof of Theorem~\ref{thm:edgeworth}(1) (two-sided uniform expansion for all $t \in \R$).}
@@ -463,12 +463,16 @@ Subtracting~\eqref{eq:hermite_identity} multiplied by $S_4$ from~\eqref{eq:edgew
   \frac{\bigl|V_n(a, t) - V_\infty(t) + \frac{1}{20} H_4(2\sqrt{3}\,t)\,V_\infty(t)\,S_4\bigr|}{a_1^2 S_4}
   \le E_{\mathrm{tot}}(a_0) + \frac{t_{M_4}^{\mathrm{Mills}}(a_1) + T_{\mathrm{gauss}}(a_1) + T_{\mathrm{sinc}}(a_1)}{a_1^2},
 \end{equation}
-where $E_{\mathrm{tot}}(a_0) := \frac{2}{\pi}\int_0^\infty e^{-s^2/6}\bigl(C_6 s^6 + \frac{1}{2}(\frac{s^4}{180} + C_6 a_0^2 s^6)^2\bigr)\,ds$. Every term in the fraction on the right-hand side of~\eqref{eq:two_sided_ratio} is strictly increasing on $(0, a_0]$:
+where $E_{\mathrm{tot}}(a_0) := \frac{2}{\pi}\int_0^\infty e^{-s^2/6}\bigl(C_6 s^6 + \frac{1}{2}(\frac{s^4}{180} + C_6 a_0^2 s^6)^2\bigr)\,ds$ evaluates in closed form via the exact Gaussian moments $\frac{2}{\pi}\int_0^\infty e^{-s^2/6} s^{2k}\,ds = \sqrt{\frac{6}{\pi}}\,(2k-1)!!\,3^k$ (for $k = 3, 4, 5, 6$, giving coefficients $405$, $8505$, $229635$, and $7577955$):
+\[
+  E_{\mathrm{tot}}(a_0) = \sqrt{\frac{6}{\pi}}\left(405 C_6 + \frac{1}{2}\Bigl(\frac{8505}{180^2} + \frac{459270}{180} C_6 a_0^2 + 7577955 C_6^2 a_0^4\Bigr)\right) = 0.87110794\dots
+\]
+Every term in the fraction on the right-hand side of~\eqref{eq:two_sided_ratio} is strictly increasing on $(0, a_0]$:
 \begin{itemize}
   \item For $m \in \{1, 3, 5\}$ and $K \in \{U_{\max}^2/6, \pi^2/6\}$, $\frac{d}{da_1}(a_1^{-m} e^{-K/a_1^2}) = a_1^{-m-3}(2K - m a_1^2) e^{-K/a_1^2} > 0$ on $(0, a_0]$, because $2K / a_0^2 \ge U_{\max}^2 / (3 a_0^2) = 6.25 / 0.5292 > 11.8 > 5$.
   \item For $a_1^{-7} c_1^{1/a_1^2}$, the derivative has sign $2\log(1/c_1) - 7 a_1^2 \ge 3.0536 - 7(0.1764) = 1.8188 > 0$ on $(0, a_0]$, and $(1/a_1^2 - 1)^{-1}$ is also increasing in $a_1$.
 \end{itemize}
-Evaluating~\eqref{eq:two_sided_ratio} at $a_1 = a_0 = 21/50$ in FLINT/Arb (with analytic tail above $s = 20$) certifies $E_{\mathrm{tot}}(a_0) \le 0.88948061$ and total constant $K \le 1.20844098 < 1.208441$, establishing~\eqref{eq:edgeworth_asymp} unconditionally for all $t \in \R$. Moreover, $H_4(2\sqrt{3}\,t_*) > 0 > H_4(\sqrt{3}) = -6$ (checked in $\Z[\sqrt{2}]$ as \texttt{edgeworth\_H4\_pos\_at\_tStar} and \texttt{edgeworth\_H4\_at\_half}) proves $t_* < t_{\mathrm{Edg}} < 1/2$ and confirms the sign-change behavior across $t_{\mathrm{Edg}}$.
+Evaluating~\eqref{eq:two_sided_ratio} at $a_1 = a_0 = 21/50$ in both FLINT/Arb and \texttt{mpmath.iv} certifies $K \le 1.19641872 < 1.20$ with zero quadrature, establishing~\eqref{eq:edgeworth_asymp} unconditionally for all $t \in \R$. Moreover, $H_4(2\sqrt{3}\,t_*) > 0 > H_4(\sqrt{3}) = -6$ (checked in $\Z[\sqrt{2}]$ as \texttt{edgeworth\_H4\_pos\_at\_tStar} and \texttt{edgeworth\_H4\_at\_half}) proves $t_* < t_{\mathrm{Edg}} < 1/2$ and confirms the sign-change behavior across $t_{\mathrm{Edg}}$.
 
 \paragraph{Proof of Theorem~\ref{thm:edgeworth}(2) and Regime 2A ($t = 1/2$, $0 < a_1 \le 21/50$).}
 At $t = 1/2$ ($2t = 1$), splitting the first integral in~\eqref{eq:edgeworth_exact_split} by the sign of $\cos(s)$ (applying the lower bound of~\eqref{eq:expR_err} where $\cos s \ge 0$ and the upper bound where $\cos s < 0$) sharpens~\eqref{eq:two_sided_ratio} to
@@ -538,12 +542,12 @@ All primary numerical enclosures are computed by \texttt{verify\_zero\_float.py}
 \begin{itemize}
   \item \textbf{Regime 1A:} 600 uniform Riemann-enclosure panels on $[0, 5\pi/3]$, 800 tail panels on $[5\pi/3, 60]$, analytic closed-form tail on $[60, \infty)$.
   \item \textbf{Regime 1B:} 40 fixed rational intervals ($[3/5, 17/20]$ width $1/100$, $b_0 = 9/20$; $[17/20, 9/10]$ width $1/200$, $b_0 = 7/20$; $[9/10, 37/40]$ width $1/200$, $b_0 = 3/10$); 220 main panels on $[0, \pi/b_0]$, 320 tail panels on $[\pi/b_0, 60]$, analytic closed-form tail on $[60, \infty)$.
-  \item \textbf{Regime 1C-rem:} Initial $1/40$-mesh strips; stopping threshold $\mathrm{LB} > 1 + 1/1000$, max dyadic recursion depth $5$. Layer-cake Chernoff (60 panels on $[0,1]$, clamped $m_k \ge 0$) attempted when $r_{3,\max}^2 \le 1/8$; two-factor Fourier (cosine-zero splitting, 1200 panels if $a_{1L} < 11/20$ else 320, 260 tail panels on $[\pi/b_{\mathrm{eff}}, 50]$, closed-form tail on $[50, \infty)$, Case~(a) if $r_{3,\min}^2 > 1/50$ else Case~(b)) attempted only when $r_{3,\max}^2 > 1/100$.
-  \item \textbf{Regime 2A and Theorem~\ref{thm:edgeworth}(1):} 1200 upper-enclosure panels for $t_{M_4}$ on $[125/21, 20]$, 2400 panels each for $E_+$ and $E_-$ on $[0, 20]$, 1600 panels for $E_{\mathrm{tot}}$ on $[0, 20]$, plus analytic upper bound $\frac{12}{\pi} e^{-400/12}$ on $[20, \infty)$.
+  \item \textbf{Regime 1C-rem:} Initial $1/40$-mesh strips; stopping threshold $\mathrm{LB} > 1 + 1/1000$, max dyadic recursion depth $5$. Layer-cake Chernoff (60 panels on $[0,1]$, clamped $m_k \ge 0$) attempted when $r_{3,\max}^2 \le 1/8$; two-factor Fourier (cosine-zero splitting, 320 panels since $a_{1L} \ge 3/5$, 260 tail panels on $[\pi/b_{\mathrm{eff}}, 50]$, closed-form tail on $[50, \infty)$, Case~(a) if $r_{3,\min}^2 > 1/50$ else Case~(b)) attempted only when $r_{3,\max}^2 > 1/100$.
+  \item \textbf{Regime 2A and Theorem~\ref{thm:edgeworth}(1):} 1200 upper-enclosure panels for $t_{M_4}$ on $[125/21, 20]$, 2400 panels each for $E_+$ and $E_-$ on $[0, 20]$, analytic upper bound $\frac{12}{\pi} e^{-400/12}$ on $[20, \infty)$, and exact Gaussian-moment closed form for $E_{\mathrm{tot}}$ (zero quadrature).
   \item \textbf{Regime 2B:} Initial $1/100$-mesh intervals on $[21/50, 19/25]$; stopping threshold $\mathrm{LB} > c^*(1) + 1/5000$, max depth $6$; cosine-zero splitting with 6000 panels for $a_L < 46/100$, 1800 for $a_L < 52/100$, 450 otherwise; 280 tail panels on $[\pi/b_0, 60]$, analytic closed-form tail on $[60, \infty)$.
   \item \textbf{Regime 2C:} Initial $1/50$-mesh boxes on $[9/20, 19/25] \times [9/20, 73/100]$; stopping threshold $\mathrm{LB} > c^*(1) + 1/2000$, max depth $5$; Chernoff attempted when $r_{3,\max}^2 \le 1/16$; two-factor Fourier (2000 panels if $a_{1L} < 52/100$, 1000 if $a_{1L} < 58/100$, else 360; 260 tail panels on $[\pi/b_{\mathrm{eff}}, 50]$) attempted only when $r_{3,\max}^2 > 1/100$.
 \end{itemize}
-The complete lists of certified intervals and boxes (40 in 1B, 199 in 1C-rem, 118 in 2B, 947 in 2C) are archived in \texttt{verify/box\_certificates.json}. Independently of FLINT/Arb, \texttt{verify/independent\_iv\_check.py} re-verifies Regimes 1A, 1D, 2A, 2D and the minimum-margin interval of 2B and box of 2C in 30-digit \texttt{mpmath.iv} interval arithmetic.
+The complete lists of certified intervals and boxes (40 in 1B, 199 in 1C-rem, 118 in 2B, 947 in 2C) are archived in \texttt{verify/box\_certificates.json}. Independently of FLINT/Arb, \texttt{verify/independent\_iv\_check.py} re-verifies Regimes 1A, 1D, 2A, 2D, the closed-form constant $K$ of Theorem~\ref{thm:edgeworth}(1), and the minimum-margin cells of Regimes 1B, 1C-rem, 2B, and 2C in 30-digit \texttt{mpmath.iv} interval arithmetic (using finer single-cell panel counts of 4000 for 2B and 1600 for 2C, yielding tighter single-cell enclosures than the adaptive FLINT/Arb stopping bounds, and confirming positivity $c_0 \ge 0.003859 > 0$ at 1200 panels in 2A).
 
 \subsection{Lean 4.36.0 Definitions and Exact Scope}
 
@@ -578,7 +582,7 @@ Thm.~1, Reg.~1C-rem & Complement of 1C-alg & 199 box & $\min\mathrm{LB} = 1.0012
 Thm.~1, Reg.~1D & $a_1 \in [37/40, 1)$, Chernoff & analytic & $A_1 = 0.1956770886$, ratio $= 0.9814144197 < 1$ \\
 \midrule
 Thm.~2, Reg.~2A & $0 < a_1 \le 21/50$, $U_{\max} = 5/2$ & analytic & $C_6 = 0.000700356502$, $c_0 \ge 0.00451411133 > 0$ \\
-Thm.~3(1) constant & Uniform two-sided all $t \in \R$ & analytic & $K \le 1.20844098 < 1.208441$ \\
+Thm.~3(1) constant & Uniform two-sided all $t \in \R$ & closed form & $K \le 1.19641872 < 1.20$ \\
 Thm.~2, Reg.~2B & $a_1 \in [21/50, 19/25]$, $a_2 \le 9/20$ & 118 int. & $\min\mathrm{LB} = 0.3085647329 > c^*(1)$ \\
 Thm.~2, Reg.~2C & $a_1 \in [9/20, 19/25]$, $a_2 \ge 9/20$ & 947 box & $\min\mathrm{LB} = 0.3088946964 > c^*(1)$ \\
 Thm.~2, Reg.~2D & $a_1 \in [19/25, 1)$, Ball + Chernoff & analytic & $\mathrm{deriv} \ge 0.3098128345 > 0$, $\mathrm{LB} = 0.3142984399 > c^*(1)$ \\
@@ -612,8 +616,8 @@ $\infty$ & $1.068416640229$ & $0.308360659608$ & $0$ \\
 
 \bibitem{AmbrusGargyan2024}
 G.~Ambrus and B.~G\'argy\'an,
-\emph{Critical central sections of the cube},
-Discrete Comput. Geom. \textbf{72} (2024), 1072-1091.
+\emph{Non-diagonal critical central sections of the cube},
+Adv. Math. \textbf{441} (2024), Paper No.~109524; arXiv:2307.03792.
 
 \bibitem{Ball1986}
 K.~Ball,

@@ -17,13 +17,13 @@ Let $Q_n = [-1/2, 1/2]^n \subset \mathbb{R}^n$ ($n \ge 2$), $a \in S^{n-1}$, $t 
 2. **Theorem 2 (Exact Sharp Konig-Rudelson Constant for All $t \in [0, 1/2]$):**
    For every $n \ge 2$, every $a \in S^{n-1}$, and every $0 \le t \le 1/2$,
    $$V_n(a, t) > \sqrt{\frac{6}{\pi}}\,e^{-3/2} \approx 0.3083606596,$$
-   and this constant is sharp (attained in the limit $n \to \infty$ along $f_n = (1,\dots,1)/\sqrt{n}$ as $t \uparrow 1/2$), improving the $1/17$ lower bound of Konig and Rudelson (*Adv. Math.* 360, 2020, Theorem 1.1, $d=1$) by a factor of $5.2421\times$ to the exact dimension-free optimum.
+   and this constant is sharp (attained at $t = 1/2$ in the limit $n \to \infty$ along $f_n = (1,\dots,1)/\sqrt{n}$), improving the $1/17$ lower bound of Konig and Rudelson (*Adv. Math.* 360, 2020, Theorem 1.1, $d=1$) by a factor of $5.2421\times$ to the exact dimension-free optimum.
 
 3. **Theorem 3 (Uniform Non-Asymptotic Edgeworth Expansion and Stability):**
    Uniformly for all $t \in \mathbb{R}$, all $n \ge 2$, and all $a \in S^{n-1}$ with $\|a\|_\infty \le 21/50$,
-   $$\left|V_n(a, t) - V_\infty(t) + \frac{1}{20} H_4(2\sqrt{3}\,t) V_\infty(t)\,\|a\|_4^4\right| \le 1.208441\,\|a\|_\infty^2\,\|a\|_4^4,$$
+   $$\left|V_n(a, t) - V_\infty(t) + \frac{1}{20} H_4(2\sqrt{3}\,t) V_\infty(t)\,\|a\|_4^4\right| \le 1.20\,\|a\|_\infty^2\,\|a\|_4^4,$$
    and at $t = 1/2$,
-   $$V_n(a, 1/2) - \sqrt{\frac{6}{\pi}}\,e^{-3/2} \ge c_0\,\|a\|_4^4 \qquad (c_0 = 0.00451411133 > 0),$$
+   $$V_n(a, 1/2) - \sqrt{\frac{6}{\pi}}\,e^{-3/2} \ge c_0\,\|a\|_4^4 \qquad (c_0 = 0.004514 > 0),$$
    governed by the fourth-order Hermite sign change at $t_{\mathrm{Edg}} = \frac{1}{2}\sqrt{1 - \sqrt{2/3}} \approx 0.2141865$.
 
 ## Verification Layers

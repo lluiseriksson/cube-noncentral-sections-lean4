@@ -197,6 +197,96 @@ def main():
     assert c0_iv > 0
     print(f"[IV PASS] Regime 2A: M4={M4.a}, tM4={t_M4}, a0^2(E++E-)={(a0_sq*iv.mpf(E_pos+E_neg)).b}, Tg={T_g}, Ts={T_s} => c0 >= {c0_iv} > 0", flush=True)
 
+    # 3b. Independently verify Theorem 3(1) exact closed-form E_tot and corrected Mills bound K < 1.20
+    sqrt_6_pi = iv.sqrt(6 / iv.pi)
+    E_tot_iv = (sqrt_6_pi * (
+        C6_up * 405
+        + iv_q(Fraction(1, 2)) * (
+            iv_q(Fraction(8505, 32400))
+            + 2 * C6_up * a0_sq * iv_q(Fraction(229635, 180))
+            + (C6_up ** 2) * (a0_sq ** 2) * 7577955
+        )
+    )).b
+    B0_i = U_i / a0_i
+    t_M4_mills_iv = ((two_over_pi / 180) * (3 * (B0_i ** 3) + 27 * B0_i + 81 / B0_i) * iv.exp(-B0_i * B0_i / 6)).b
+    K_iv = E_tot_iv + ((iv.mpf(t_M4_mills_iv) + iv.mpf(T_g) + iv.mpf(T_s)) / a0_sq).b
+    assert K_iv < iv_q(Fraction(6, 5)).a
+    print(f"[IV PASS] Theorem 3(1) exact E_tot <= {E_tot_iv}, K <= {K_iv} < 1.20", flush=True)
+
+    # 3c. Independently verify worst Regime 1B interval
+    w1B = certs["T1_regime_1B_worst"]
+    aL1, aR1, b01 = Fraction(w1B[0]), Fraction(w1B[1]), Fraction(w1B[2])
+    r2_min1, r2_max1 = Fraction(1) - aR1 * aR1, Fraction(1) - aL1 * aL1
+    a1_iv_1B = iv_interval(aL1, aR1)
+    sc_1B = iv.pi / iv_q(b01)
+    Im_1B = enclose_cos_lower_iv(
+        u_star,
+        lambda s: prod_sand_iv(sinc_iv(a1_iv_1B * s), L_tail_iv(r2_max1, b01, s), iv.exp(-iv_q(r2_min1) * s * s / 6)),
+        iv.mpf(0),
+        sc_1B,
+        400,
+    )
+    T1_1B = enc_up(lambda s: two_over_pi * abs(iv.cos(u_star * s)) * abs(sinc_iv(a1_iv_1B * s)) * D_tail_iv(r2_min1, b01, c1_up, s), sc_1B, iv.mpf(60), 320)
+    p_1B = iv_q(r2_min1 / (b01 * b01))
+    T2_1B = ((two_over_pi / iv_q(aL1)) * ((iv_q(b01) * 60) ** (-p_1B)) / p_1B).b
+    LB_1B = Im_1B - T1_1B - T2_1B
+    assert LB_1B > 1
+    print(f"[IV PASS] Worst Regime 1B interval {w1B}: LB >= {LB_1B} > 1", flush=True)
+
+    # 3d. Independently verify worst Regime 1C-rem box
+    w1C = certs["T1_regime_1C_rem_worst"]
+    x1L, x1R, y1L, y1R, mode1C = Fraction(w1C[0]), Fraction(w1C[1]), Fraction(w1C[2]), Fraction(w1C[3]), w1C[4]
+    if mode1C == "chernoff":
+        a1_b, a2_b = iv_interval(x1L, x1R), iv_interval(y1L, y1R)
+        r3_max1C = iv_q(Fraction(1) - x1L * x1L - y1L * y1L)
+        def f2_Z_lo(xb):
+            ax = abs(xb)
+            v1 = (1 / a1_b).a
+            v2 = max(iv.mpf(0).a, ((a1_b + a2_b - ax) / (2 * a1_b * a2_b)).a)
+            return max(iv.mpf(0).a, min(v1, v2))
+        ws = [iv.mpf(k) / 60 for k in range(61)]
+        ms = [max(iv.mpf(0).a, (f2_Z_lo(u_star + iv.mpf([ws[k].a, ws[k+1].b])) + f2_Z_lo(u_star - iv.mpf([ws[k].a, ws[k+1].b]))) / 2) for k in range(60)]
+        Ms = []
+        cur = ms[0]
+        for mk in ms:
+            cur = min(cur, mk)
+            Ms.append(cur)
+        Ms.append(iv.mpf(0).a)
+        LB_1C = iv.mpf(0).a
+        for k in range(60):
+            diff = Ms[k] - Ms[k + 1]
+            if diff > 0:
+                tp = min(iv.mpf(1).b, (2 * iv.exp(-iv_q(Fraction(3, 2)) * ws[k + 1] * ws[k + 1] / r3_max1C)).b)
+                LB_1C += diff * (1 - tp)
+        assert LB_1C > 1
+        print(f"[IV PASS] Worst Regime 1C-rem box {w1C}: LB >= {LB_1C} > 1", flush=True)
+    else:
+        assert mode1C.startswith("fourier"), f"Unexpected mode1C={mode1C}"
+        a1_1C, a2_1C = iv_interval(x1L, x1R), iv_interval(y1L, y1R)
+        r3_max1C = Fraction(1) - x1L * x1L - y1L * y1L
+        r3_min1C = max(Fraction(0), Fraction(1) - x1R * x1R - y1R * y1R)
+        b_eff1C = y1R if y1R * y1R <= r3_max1C else min(y1R, Fraction(int(iv.mpf(iv.sqrt(iv_q(r3_max1C)).b * 1000).b) + 1, 1000))
+        sc_1C = iv.pi / iv_q(b_eff1C)
+        use_D1C = (mode1C == "fourier_D")
+        Im_1C = enclose_cos_lower_iv(
+            u_star,
+            lambda s: prod_sand_iv(sinc_iv(a1_1C * s) * sinc_iv(a2_1C * s), L_tail_iv(r3_max1C, b_eff1C, s), iv.exp(-iv_q(r3_min1C) * s * s / 6)),
+            iv.mpf(0),
+            sc_1C,
+            400,
+        )
+        T1_1C = enc_up(
+            lambda s: two_over_pi * abs(iv.cos(u_star * s)) * abs(sinc_iv(a1_1C * s)) * abs(sinc_iv(a2_1C * s)) * (D_tail_iv(r3_min1C, b_eff1C, c1_up, s) if use_D1C else iv.mpf(1)),
+            sc_1C,
+            iv.mpf(50),
+            260,
+        )
+        D_S1C = D_tail_iv(r3_min1C, b_eff1C, c1_up, iv.mpf(50)).b if use_D1C else iv.mpf(1).b
+        T2_1C = (two_over_pi / (iv_q(x1L) * iv_q(y1L) * 50)).b * D_S1C
+        LB_1C = Im_1C - T1_1C - T2_1C
+        assert LB_1C > 1
+        print(f"[IV PASS] Worst Regime 1C-rem box {w1C}: LB >= {LB_1C} > 1", flush=True)
+
     # 4. Independently verify worst-case Regime 2B interval
     w2B = certs["T2_regime_2B_worst"]
     aL, aR, b0 = Fraction(w2B[0]), Fraction(w2B[1]), Fraction(w2B[2])

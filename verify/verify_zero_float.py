@@ -621,14 +621,21 @@ def main():
     assert poly20 * poly20 / arb(2) < arb(20) * (arb(400) / arb(12)).exp()
     E_neg = (E_neg_a + two_over_pi * arb(6) * (-arb(400) / arb(12)).exp()).upper()
 
-    # Also compute full unsigned E_tot for uniform two-sided Theorem 1.3(1):
-    # E_tot = (2/pi) int_0^inf e^{-s^2/6} [ C6*s^6 + (1/2)*(s^4/180 + C6*a0^2*s^6)^2 ] ds
-    def f_Etot(s):
-        poly = (s ** 4) / arb(180) + C6_up * a0_sq * (s ** 6)
-        return two_over_pi * (-s * s / arb(6)).exp() * (C6_up * (s ** 6) + (poly * poly) / arb(2))
-    E_tot_a = enclose_integral_upper(f_Etot, arb(0), arb(20), 1600)
-    assert (C6_up * (arb(20) ** 6) + poly20 * poly20 / arb(2)) < arb(20) * (arb(400) / arb(12)).exp()
-    E_tot = (E_tot_a + two_over_pi * arb(6) * (-arb(400) / arb(12)).exp()).upper()
+    # Exact closed-form Gaussian moments for unsigned E_tot (Theorem 3(1)):
+    # (2/pi) int_0^inf e^{-s^2/6} s^{2k} ds = sqrt(6/pi) * (2k-1)!! * 3^k:
+    #   k=3 (s^6):  15 * 27 = 405
+    #   k=4 (s^8):  105 * 81 = 8505
+    #   k=5 (s^10): 945 * 243 = 229635
+    #   k=6 (s^12): 10395 * 729 = 7577955
+    sqrt_6_over_pi = (arb(6) / pi_a).sqrt()
+    E_tot = (sqrt_6_over_pi * (
+        C6_up * arb(405)
+        + arb_q(Fraction(1, 2)) * (
+            arb_q(Fraction(8505, 32400))
+            + arb(2) * C6_up * a0_sq * arb_q(Fraction(229635, 180))
+            + (C6_up * C6_up) * (a0_sq * a0_sq) * arb(7577955)
+        )
+    )).upper()
 
     a0_a = arb_q(a0_2A)
     # Verify monotonicity of both Regime 2A (divide by a1^4) and Theorem 1.3(1) (divide by a1^2 * a1^4)
@@ -647,15 +654,14 @@ def main():
     c0_2A = (M4 - t_M4 - a0_sq_E - T_gauss_S4 - T_sinc_S4).lower()
     assert c0_2A > arb(0), f"Regime 2A failed: c0_2A = {c0_2A}"
 
-    # Explicit universal constant K for uniform two-sided Theorem 1.3(1):
-    # |V_n(a, t) - V_inf(t) + (1/20)*H_4(2*sqrt(3)*t)*V_inf(t)*S_4| <= K * a1^2 * S_4 for ALL t in R, ALL a1 <= 21/50!
-    # Check monotonicity of t_M4(a1)/a1^2: using analytic Mills upper bound on int_B^inf s^4 e^{-s^2/6} ds = (3 B^3 + 9 B) e^{-B^2/6} + 9 int_B^inf e^{-s^2/6} ds
-    # <= (3 B^3 + 9 B + 27/B) e^{-B^2/6} where B = U_max / a1!
-    # Dividing by a1^2 gives terms proportional to a1^{-5}, a1^{-3}, a1^{-1} times e^{-U_max^2/(6 a1^2)},
-    # ALL strictly increasing on (0, a0] since U_max^2 / (3 a0^2) > 11.8 > 5!
+    # Explicit universal constant K for uniform two-sided Theorem 3(1):
+    # Corrected integration by parts:
+    #   int_B^inf s^4 e^{-s^2/6} ds = (3 B^3 + 27 B) e^{-B^2/6} + 27 int_B^inf e^{-s^2/6} ds
+    #   <= (3 B^3 + 27 B + 81/B) e^{-B^2/6} (using Mills bound int_B^inf e^{-s^2/6} ds <= (3/B) e^{-B^2/6}).
     B_0 = U_a / a0_a
-    t_M4_mills = (two_over_pi / arb(180)) * (arb(3) * (B_0 ** 3) + arb(9) * B_0 + arb(27) / B_0) * (-B_0 * B_0 / arb(6)).exp()
+    t_M4_mills = (two_over_pi / arb(180)) * (arb(3) * (B_0 ** 3) + arb(27) * B_0 + arb(81) / B_0) * (-B_0 * B_0 / arb(6)).exp()
     K_edg = (E_tot + (t_M4_mills + T_gauss_S4 + T_sinc_S4) / a0_sq).upper()
+    assert K_edg < arb_q(Fraction(6, 5)), f"Expected K < 1.20, got {K_edg}"
 
     print(
         f"[PASS] Regime 2A (ALL 0 < a1 <= 21/50): M4={M4.str(8)}, t_M4={t_M4.str(8)}, "
